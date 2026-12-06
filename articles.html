@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Articles — Macro Investing Gertjan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#0F1626;--bg2:#17213A;--bg3:#1A2744;--fg:#EDEBE3;--fg2:#A4ABBA;--fg3:#5A6378;
+  --accent:#1B4332;--accent2:#74C69D;--accentlt:#1C2E22;
+  --gold:#D9A93A;--goldlt:#2A2010;
+  --border:#2B3656;--font:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6}
+
+/* Nav */
+.nav{background:#0A1020;padding:0 max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:48px;overflow-x:auto;white-space:nowrap}
+.nav-brand{font-family:'Lora',Georgia,serif;font-size:14px;font-weight:700;color:#fff;margin-right:10px;flex-shrink:0}
+.nav a{color:rgba(255,255,255,0.55);text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
+.nav a:hover,.nav a.active{background:rgba(255,255,255,0.10);color:#fff}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#0A1020 0%,#17213A 60%,#1A2744 100%);border-bottom:1px solid var(--border);padding:48px max(24px,env(safe-area-inset-left,0px)) 44px}
+.hero-inner{max-width:1080px;margin:0 auto}
+.hero-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.hero h1{font-family:'Lora',Georgia,serif;font-size:clamp(24px,4vw,38px);font-weight:700;margin:0 0 12px;line-height:1.2;color:#fff}
+.hero p{font-size:15px;color:var(--fg2);margin:0 0 20px;max-width:55ch;line-height:1.7}
+.hero-sub{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-substack{display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#0A0800;text-decoration:none;font-size:13px;font-weight:700;padding:9px 18px;border-radius:8px}
+.hero-substack:hover{opacity:.88}
+.hero-count{font-size:13px;color:var(--fg3)}
+
+.page{max-width:1080px;margin-inline:auto;padding:36px max(20px,env(safe-area-inset-left,0px)) 60px}
+
+/* Filter tabs */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.filter-btn{background:none;border:1px solid var(--border);border-radius:20px;color:var(--fg2);font-family:inherit;font-size:12px;font-weight:600;padding:5px 14px;cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--gold);color:var(--gold)}
+.filter-btn.active{background:var(--gold);border-color:var(--gold);color:#0A0800}
+
+/* Article grid */
+.articles{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+
+.article-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;text-decoration:none;color:inherit}
+.article-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+
+.card-accent{height:4px}
+.card-accent.gold{background:linear-gradient(90deg,#D9A93A,#F0C040)}
+.card-accent.silver{background:linear-gradient(90deg,#8A9BB0,#C0CDD8)}
+.card-accent.macro{background:linear-gradient(90deg,#52B788,#74C69D)}
+
+.card-body{padding:22px 22px 18px;flex:1;display:flex;flex-direction:column;gap:10px}
+.card-tags{display:flex;gap:6px;flex-wrap:wrap}
+.card-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.card-tag.gold{background:rgba(217,169,58,0.15);color:var(--gold)}
+.card-tag.silver{background:rgba(138,155,176,0.15);color:#A4ABBA}
+.card-tag.macro{background:var(--accentlt);color:var(--accent2)}
+.card-tag.free{background:rgba(82,183,136,0.15);color:#52B788}
+.card-tag.premium{background:rgba(217,169,58,0.10);color:var(--gold)}
+
+.card-title{font-family:'Lora',Georgia,serif;font-size:17px;font-weight:700;line-height:1.3;color:var(--fg);margin:0}
+.card-excerpt{font-size:13px;color:var(--fg2);line-height:1.65;margin:0;flex:1}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--border)}
+.card-read{font-size:12px;font-weight:700;color:var(--accent2);display:flex;align-items:center;gap:5px}
+.card-read::after{content:'→'}
+.card-date{font-size:11px;color:var(--fg3)}
+
+/* CTA strip */
+.cta-strip{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;padding:18px 22px;margin-top:36px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cta-strip p{margin:0;font-size:14px;color:var(--fg2);max-width:55ch}
+.cta-strip strong{color:var(--fg)}
+.cta-btn{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#0A0800;text-decoration:none;font-size:13px;font-weight:700;padding:9px 18px;border-radius:8px;white-space:nowrap}
+.cta-btn:hover{opacity:.88}
+
+.footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--fg3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.footer a{color:var(--accent2);text-decoration:none}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">Macro Investing — Gertjan</span>
+    <a href="index.html">Home</a>
+    <a href="macro-dashboard.html">Macro Dashboard</a>
+    <a href="checklist.html">Checklist</a>
+    <a href="dcf-calculator.html">DCF Calculator</a>
+    <a href="articles.html" class="active">Macro Articles</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Research & Analysis</div>
+    <h1>Macro Articles</h1>
+    <p>Deep dives into the macro themes I track — gold, silver, commodities, and the forces shaping markets. Written for the independent, long-term investor.</p>
+    <div class="hero-sub">
+      <a class="hero-substack" href="https://macrogertjan.substack.com" target="_blank" rel="noopener">📬 All articles on Substack</a>
+      <span class="hero-count">3 articles below — updated regularly</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filter('all',this)">All articles</button>
+    <button class="filter-btn" onclick="filter('gold',this)">Gold</button>
+    <button class="filter-btn" onclick="filter('silver',this)">Silver</button>
+    <button class="filter-btn" onclick="filter('macro',this)">Macro</button>
+  </div>
+
+  <div class="articles" id="articleGrid">
+
+    <!-- Article 1 -->
+    <a class="article-card" href="https://macrogertjan.substack.com/p/the-gold-story-nobody-is-connecting" target="_blank" rel="noopener" data-tags="gold macro">
+      <div class="card-accent gold"></div>
+      <div class="card-body">
+        <div class="card-tags">
+          <span class="card-tag gold">Gold</span>
+          <span class="card-tag macro">Macro</span>
+          <span class="card-tag free">Free</span>
+        </div>
+        <h2 class="card-title">The Gold Story Nobody Is Connecting — But Should</h2>
+        <p class="card-excerpt">Most investors see gold as a hedge. But the real story is bigger — and almost nobody is connecting the dots between monetary policy, geopolitics, and what's quietly happening to gold reserves worldwide.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-read">Read on Substack</span>
+        <span class="card-date">2026</span>
+      </div>
+    </a>
+
+    <!-- Article 2 -->
+    <a class="article-card" href="https://macrogertjan.substack.com/p/the-gold-revaluation-part-2-how-it" target="_blank" rel="noopener" data-tags="gold macro">
+      <div class="card-accent gold"></div>
+      <div class="card-body">
+        <div class="card-tags">
+          <span class="card-tag gold">Gold</span>
+          <span class="card-tag macro">Macro</span>
+          <span class="card-tag free">Free</span>
+        </div>
+        <h2 class="card-title">Gold Revaluation Explained: How It Would Work</h2>
+        <p class="card-excerpt">A gold revaluation sounds abstract — until you understand the mechanism. Here's a clear breakdown of how it would actually happen, what it means for the dollar, and why central banks are paying attention.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-read">Read on Substack</span>
+        <span class="card-date">2026</span>
+      </div>
+    </a>
+
+    <!-- Article 3 -->
+    <a class="article-card" href="https://macrogertjan.substack.com/p/why-silver-is-not-poor-mans-gold" target="_blank" rel="noopener" data-tags="silver macro">
+      <div class="card-accent silver"></div>
+      <div class="card-body">
+        <div class="card-tags">
+          <span class="card-tag silver">Silver</span>
+          <span class="card-tag macro">Macro</span>
+          <span class="card-tag free">Free</span>
+        </div>
+        <h2 class="card-title">Silver Is Not Poor Man's Gold: The Bigger Story</h2>
+        <p class="card-excerpt">Silver gets dismissed as the cheaper alternative to gold. That framing misses the point entirely. Silver has its own industrial demand story — one that's accelerating — and it's worth understanding on its own terms.</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-read">Read on Substack</span>
+        <span class="card-date">2026</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="cta-strip">
+    <p><strong>Want more?</strong> These articles are part of my weekly newsletter on macro investing. I write about commodities, long-term trends, and the stocks I'd want to own for years.</p>
+    <a class="cta-btn" href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">📬 Subscribe free</a>
+  </div>
+
+  <div class="footer">
+    <span>© 2026 <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">Macro Investing — Gertjan</a> · Not financial advice</span>
+    <span>Articles via Substack</span>
+  </div>
+
+</div>
+
+<script>
+function filter(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  document.querySelectorAll('.article-card').forEach(function(card){
+    if(tag === 'all' || card.dataset.tags.includes(tag)){
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+
+</body>
+</html>
