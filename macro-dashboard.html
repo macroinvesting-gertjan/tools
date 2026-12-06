@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Dashboard — Macro Investing Gertjan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F5F4F0;--bg2:#FFFFFF;--bg3:#ECEAE4;--fg:#18181A;--fg2:#4B4B55;--fg3:#9090A0;
+  --accent:#1B4332;--accent2:#2D6A4F;--accentlt:#D8EFE2;
+  --gold:#B8860B;--goldlt:#FDF3D0;
+  --border:#DDDBD4;--font:'Inter',system-ui,sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1410;--bg2:#182018;--bg3:#1E271E;--fg:#EEF0EC;--fg2:#A8B0A4;--fg3:#5A6358;
+  --accent:#52B788;--accent2:#74C69D;--accentlt:#1C2E22;
+  --gold:#D9A93A;--goldlt:#2A2010;
+  --border:#283028;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0F1410;--bg2:#182018;--bg3:#1E271E;--fg:#EEF0EC;--fg2:#A8B0A4;--fg3:#5A6358;
+  --accent:#52B788;--accent2:#74C69D;--accentlt:#1C2E22;
+  --gold:#D9A93A;--goldlt:#2A2010;
+  --border:#283028;color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6}
+
+/* Nav */
+.nav{background:var(--accent);padding:0 max(20px,env(safe-area-inset-left,0px))}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:48px;overflow-x:auto;white-space:nowrap}
+.nav-brand{font-family:'Lora',Georgia,serif;font-size:14px;font-weight:700;color:#fff;margin-right:10px;flex-shrink:0}
+.nav a{color:rgba(255,255,255,0.72);text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
+.nav a:hover,.nav a.active{background:rgba(255,255,255,0.14);color:#fff}
+
+/* Brand bar */
+.brand-bar{background:var(--accent);color:#fff;padding:12px max(24px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand-name{font-family:'Lora',Georgia,serif;font-size:16px;font-weight:700}
+.brand-sub{font-size:11px;opacity:.75;margin-top:1px}
+.brand-link{font-size:11px;color:rgba(255,255,255,0.8);text-decoration:none;border:1px solid rgba(255,255,255,0.3);border-radius:4px;padding:4px 10px;white-space:nowrap}
+.brand-link:hover{background:rgba(255,255,255,0.12)}
+
+.page{max-width:1080px;margin-inline:auto;padding:28px max(20px,env(safe-area-inset-left,0px)) 48px}
+
+/* Header */
+.intro{margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-left h1{font-family:'Lora',Georgia,serif;font-size:clamp(20px,3.5vw,28px);font-weight:700;margin:0 0 6px}
+.intro-left p{font-size:13px;color:var(--fg2);margin:0;max-width:55ch}
+.last-update{font-size:11px;color:var(--fg3);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 10px;white-space:nowrap;align-self:flex-start;margin-top:4px}
+
+/* Ticker tape */
+.ticker-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:24px}
+
+/* Section labels */
+.section-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3);margin-bottom:14px;margin-top:28px}
+.section-label:first-of-type{margin-top:0}
+
+/* Fed Funds card */
+.fed-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+.fed-rate{font-size:clamp(32px,6vw,48px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent2);line-height:1}
+.fed-info{flex:1;min-width:200px}
+.fed-info h3{font-size:14px;font-weight:700;margin:0 0 4px;color:var(--fg)}
+.fed-info p{font-size:13px;color:var(--fg2);margin:0 0 8px;line-height:1.6}
+.fed-next{background:var(--goldlt);border:1px solid var(--gold);border-radius:7px;padding:7px 12px;font-size:12px;color:var(--gold);font-weight:600;display:inline-block}
+.fed-history{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fed-dot{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.fed-dot strong{color:var(--fg);display:block;font-size:12px}
+
+/* Widget grid */
+.widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.widget-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.widget-card-header{padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.widget-card-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)}
+.widget-card-asset{font-size:13px;font-weight:600;color:var(--fg)}
+
+/* Full-width chart */
+.chart-full{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.chart-full-header{padding:14px 18px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.chart-full-title{font-size:14px;font-weight:700;color:var(--fg)}
+.chart-full-sub{font-size:12px;color:var(--fg2)}
+
+/* Market mood */
+.mood-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.mood-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.mood-label{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3);margin-bottom:8px}
+.mood-val{font-size:22px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.mood-desc{font-size:12px;color:var(--fg2);margin-top:4px}
+
+/* Disclaimer */
+.disclaimer{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:11px;color:var(--fg3);margin-top:24px;line-height:1.6}
+
+.footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--fg3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.footer a{color:var(--accent2);text-decoration:none}
+.theme-btn{background:none;border:1px solid var(--border);border-radius:5px;color:var(--fg3);cursor:pointer;font-size:11px;padding:3px 9px;font-family:inherit}
+.theme-btn:hover{background:var(--border);color:var(--fg)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">Macro Investing — Gertjan</span>
+    <a href="index.html">Home</a>
+    <a href="checklist.html">Checklist</a>
+    <a href="dcf-calculator.html">DCF Calculator</a>
+    <a href="macro-dashboard.html" class="active">Macro Dashboard</a>
+  </div>
+</nav>
+
+<div class="brand-bar">
+  <div>
+    <div class="brand-name">Macro Investing — Gertjan</div>
+    <div class="brand-sub">Long-term investing for the independent thinker</div>
+  </div>
+  <a class="brand-link" href="https://macrogertjan.substack.com" target="_blank" rel="noopener">📬 Read the newsletter</a>
+</div>
+
+<div class="page">
+
+  <div class="intro">
+    <div class="intro-left">
+      <h1>Macro Dashboard</h1>
+      <p>Live prices for the key assets and indicators I track in the newsletter — gold, oil, silver, Bitcoin and the S&P 500 — plus the Fed policy rate.</p>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">◐ Theme</button>
+  </div>
+
+  <!-- Ticker tape -->
+  <div class="ticker-wrap">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+      {
+        "symbols": [
+          {"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},
+          {"proName":"BITSTAMP:BTCUSD","title":"Bitcoin"},
+          {"description":"Gold","proName":"FOREXCOM:XAUUSD"},
+          {"description":"Silver","proName":"FOREXCOM:XAGUSD"},
+          {"description":"WTI Oil","proName":"NYMEX:CL1!"},
+          {"description":"10Y Treasury","proName":"TVC:US10Y"},
+          {"description":"US Dollar","proName":"TVC:DXY"}
+        ],
+        "showSymbolLogo": true,
+        "isTransparent": true,
+        "displayMode": "adaptive",
+        "colorTheme": "light",
+        "locale": "en"
+      }
+      </script>
+    </div>
+  </div>
+
+  <!-- Fed Funds Rate -->
+  <div class="section-label">Federal Reserve — Policy Rate</div>
+  <div class="fed-card">
+    <div class="fed-rate">4.50%</div>
+    <div class="fed-info">
+      <h3>Fed Funds Rate (target range: 4.25–4.50%)</h3>
+      <p>The Federal Reserve held rates steady at its November 2024 meeting. Rate cuts are on hold as the Fed monitors inflation progress. The current cycle saw rates peak at 5.25–5.50% in mid-2023.</p>
+      <div class="fed-next">📅 Next FOMC meeting: January 28–29, 2025</div>
+      <div class="fed-history">
+        <div class="fed-dot"><strong>Peak</strong>5.25–5.50%</div>
+        <div class="fed-dot"><strong>Sep 2024</strong>−0.50% cut</div>
+        <div class="fed-dot"><strong>Nov 2024</strong>−0.25% cut</div>
+        <div class="fed-dot"><strong>Dec 2024</strong>−0.25% cut</div>
+        <div class="fed-dot"><strong>Current</strong>4.25–4.50%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini widgets: Gold, Silver, Oil -->
+  <div class="section-label">Commodities — Live Prices</div>
+  <div class="widget-grid">
+
+    <!-- Gold -->
+    <div class="widget-card">
+      <div class="widget-card-header">
+        <span class="widget-card-label">Gold</span>
+        <span class="widget-card-asset">XAU/USD</span>
+      </div>
+      <div class="tradingview-widget-container" style="padding:0 8px 8px">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "FOREXCOM:XAUUSD",
+          "width": "100%",
+          "height": 220,
+          "locale": "en",
+          "dateRange": "3M",
+          "colorTheme": "light",
+          "isTransparent": true,
+          "autosize": false,
+          "largeChartUrl": "",
+          "noTimeScale": false
+        }
+        </script>
+      </div>
+    </div>
+
+    <!-- Silver -->
+    <div class="widget-card">
+      <div class="widget-card-header">
+        <span class="widget-card-label">Silver</span>
+        <span class="widget-card-asset">XAG/USD</span>
+      </div>
+      <div class="tradingview-widget-container" style="padding:0 8px 8px">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "FOREXCOM:XAGUSD",
+          "width": "100%",
+          "height": 220,
+          "locale": "en",
+          "dateRange": "3M",
+          "colorTheme": "light",
+          "isTransparent": true,
+          "autosize": false,
+          "largeChartUrl": "",
+          "noTimeScale": false
+        }
+        </script>
+      </div>
+    </div>
+
+    <!-- WTI Oil -->
+    <div class="widget-card">
+      <div class="widget-card-header">
+        <span class="widget-card-label">WTI Crude Oil</span>
+        <span class="widget-card-asset">CL1!</span>
+      </div>
+      <div class="tradingview-widget-container" style="padding:0 8px 8px">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "NYMEX:CL1!",
+          "width": "100%",
+          "height": 220,
+          "locale": "en",
+          "dateRange": "3M",
+          "colorTheme": "light",
+          "isTransparent": true,
+          "autosize": false,
+          "largeChartUrl": "",
+          "noTimeScale": false
+        }
+        </script>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- S&P 500 full width -->
+  <div class="section-label">Equities & Crypto — Live Prices</div>
+  <div class="widget-grid">
+
+    <!-- S&P 500 -->
+    <div class="widget-card">
+      <div class="widget-card-header">
+        <span class="widget-card-label">S&P 500</span>
+        <span class="widget-card-asset">SPX</span>
+      </div>
+      <div class="tradingview-widget-container" style="padding:0 8px 8px">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "FOREXCOM:SPXUSD",
+          "width": "100%",
+          "height": 220,
+          "locale": "en",
+          "dateRange": "3M",
+          "colorTheme": "light",
+          "isTransparent": true,
+          "autosize": false,
+          "largeChartUrl": "",
+          "noTimeScale": false
+        }
+        </script>
+      </div>
+    </div>
+
+    <!-- Bitcoin -->
+    <div class="widget-card">
+      <div class="widget-card-header">
+        <span class="widget-card-label">Bitcoin</span>
+        <span class="widget-card-asset">BTC/USD</span>
+      </div>
+      <div class="tradingview-widget-container" style="padding:0 8px 8px">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "BITSTAMP:BTCUSD",
+          "width": "100%",
+          "height": 220,
+          "locale": "en",
+          "dateRange": "3M",
+          "colorTheme": "light",
+          "isTransparent": true,
+          "autosize": false,
+          "largeChartUrl": "",
+          "noTimeScale": false
+        }
+        </script>
+      </div>
+    </div>
+
+    <!-- 10Y Treasury -->
+    <div class="widget-card">
+      <div class="widget-card-header">
+        <span class="widget-card-label">10-Year Treasury Yield</span>
+        <span class="widget-card-asset">US10Y</span>
+      </div>
+      <div class="tradingview-widget-container" style="padding:0 8px 8px">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "TVC:US10Y",
+          "width": "100%",
+          "height": 220,
+          "locale": "en",
+          "dateRange": "3M",
+          "colorTheme": "light",
+          "isTransparent": true,
+          "autosize": false,
+          "largeChartUrl": "",
+          "noTimeScale": false
+        }
+        </script>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Market overview wide -->
+  <div class="section-label">Market Snapshot</div>
+  <div class="chart-full">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
+      {
+        "width": "100%",
+        "height": 400,
+        "symbolsGroups": [
+          {
+            "name": "Macro assets",
+            "originalName": "Macro assets",
+            "symbols": [
+              {"name":"FOREXCOM:XAUUSD","displayName":"Gold"},
+              {"name":"FOREXCOM:XAGUSD","displayName":"Silver"},
+              {"name":"NYMEX:CL1!","displayName":"WTI Oil"},
+              {"name":"NYMEX:NG1!","displayName":"Natural Gas"},
+              {"name":"COMEX:HG1!","displayName":"Copper"}
+            ]
+          },
+          {
+            "name": "Equities & Crypto",
+            "originalName": "Equities & Crypto",
+            "symbols": [
+              {"name":"FOREXCOM:SPXUSD","displayName":"S&P 500"},
+              {"name":"NASDAQ:QQQ","displayName":"Nasdaq (QQQ)"},
+              {"name":"BITSTAMP:BTCUSD","displayName":"Bitcoin"},
+              {"name":"BITSTAMP:ETHUSD","displayName":"Ethereum"}
+            ]
+          },
+          {
+            "name": "Rates & FX",
+            "originalName": "Rates & FX",
+            "symbols": [
+              {"name":"TVC:US10Y","displayName":"10Y Treasury"},
+              {"name":"TVC:US02Y","displayName":"2Y Treasury"},
+              {"name":"TVC:DXY","displayName":"US Dollar (DXY)"},
+              {"name":"FX:EURUSD","displayName":"EUR/USD"}
+            ]
+          }
+        ],
+        "showSymbolLogo": true,
+        "isTransparent": true,
+        "colorTheme": "light",
+        "locale": "en"
+      }
+      </script>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Data via TradingView.</strong> Prices are live market data and may be delayed by up to 15 minutes depending on the exchange. The Fed Funds Rate section is updated manually when the FOMC meets. This dashboard is for informational purposes only — not investment advice.
+  </div>
+
+  <div class="footer">
+    <span>© 2026 <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">Macro Investing — Gertjan</a> · Not financial advice</span>
+    <span>Data: TradingView</span>
+  </div>
+
+</div>
+
+<script>
+function toggleTheme(){
+  var r=document.documentElement;
+  r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark');
+  // Update TradingView widget theme - would require reload, so just toggle page theme
+}
+</script>
+
+</body>
+</html>
