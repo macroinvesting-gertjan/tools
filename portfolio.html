@@ -390,19 +390,22 @@ var chartRefreshInterval = null;
 
 // Laad geschiedenis uit Cloudflare KV via /history endpoint
 function loadChartHistory(){
-  fetch(WORKER + '/history', {signal: AbortSignal.timeout(8000)})
-    .then(function(r){ return r.json(); })
+  document.getElementById('chartStartTime').textContent = 'loading history…';
+  fetch(WORKER + '/history', {signal: AbortSignal.timeout(10000)})
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
     .then(function(points){
       if(!Array.isArray(points) || points.length === 0){
-        document.getElementById('chartStartTime').textContent = 'no history yet — first data in 15 min';
+        document.getElementById('chartStartTime').textContent = 'no history yet — first point within 15 min';
         return;
       }
-      // Vul grafiek met historische punten
+      // Vul grafiek met historische punten (voeg toe aan begin, voor live punt)
+      var now = new Date();
       points.forEach(function(pt){
         var d = new Date(pt.t);
         var label = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-        // Voeg datum toe als punt van gisteren of ouder is
-        var now = new Date();
         if(d.toDateString() !== now.toDateString()){
           label = d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) + ' ' + label;
         }
@@ -411,12 +414,15 @@ function loadChartHistory(){
       });
       if(valueChart) valueChart.update();
       var oldest = new Date(points[0].t);
+      var newest = new Date(points[points.length - 1].t);
       document.getElementById('chartStartTime').textContent =
-        points.length + ' points · from ' +
-        oldest.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+        points.length + ' pts · ' +
+        oldest.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) +
+        ' → ' +
+        newest.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     })
-    .catch(function(){
-      document.getElementById('chartStartTime').textContent = 'history unavailable';
+    .catch(function(e){
+      document.getElementById('chartStartTime').textContent = 'history error: ' + e.message;
     });
 }
 
@@ -658,9 +664,9 @@ var PW = 'macroinvesting33';
 function hideLock(){
   document.getElementById('lockOverlay').style.display = 'none';
   document.getElementById('premiumBar').style.display  = 'block';
-  initChart();
-  loadChartHistory();
-  loadPrices();
+  initChart();         // chart canvas aanmaken
+  loadChartHistory();  // KV geschiedenis laden (chart bestaat nu)
+  loadPrices();        // eerste live prijzen ophalen + punt toevoegen
   // Auto-refresh every 60 seconds
   if(chartRefreshInterval) clearInterval(chartRefreshInterval);
   chartRefreshInterval = setInterval(loadPrices, 60000);
