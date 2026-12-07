@@ -17,7 +17,7 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 
 /* Nav */
 .nav{background:#fff;border-bottom:1px solid #2B3656;padding:0 max(20px,env(safe-area-inset-left,0px))}
-.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:48px;overflow-x:auto;white-space:nowrap}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:48px;overflow-x:visible;white-space:nowrap;flex-wrap:wrap;height:auto;min-height:52px;padding:6px 0}
 .nav-brand{font-family:'Lora',Georgia,serif;font-size:14px;font-weight:700;color:#1B4332;margin-right:10px;flex-shrink:0}
 .nav a{color:#4B4B55;text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
 .nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
@@ -191,7 +191,7 @@ details[open]>summary::after{transform:rotate(90deg)}
   <div class="nav-inner">
     <span class="nav-brand">Macro Investing — Gertjan</span>
     <a href="index.html">Home</a>
-    <a href="macro-dashboard.html">Macro Dashboard</a>
+    <a href="macro-dashboard.html">Dashboard</a>
     <a href="checklist.html">Checklist</a>
     <a href="dcf-calculator.html" class="active">DCF Calculator</a>
     <a href="articles.html">Macro Articles</a>
