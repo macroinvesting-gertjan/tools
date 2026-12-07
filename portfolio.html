@@ -244,7 +244,7 @@ var positions = [
   {name:'Microsoft',           ticker:'MSFT',    qty:2,      sector:'stocks',      currency:'USD'},
   {name:'Medpace',             ticker:'MEDP',    qty:1,      sector:'stocks',      currency:'USD'},
   // COMMODITIES
-  {name:'Physical Silver',     ticker:'XAG-EUR', qty:4.394,  sector:'commodities', currency:'EUR', unit:'troy oz'},
+  {name:'Physical Silver',     ticker:'XAG-EUR', qty:136.65, sector:'commodities', currency:'EUR', unit:'troy oz'},
   {name:'Physical Gold',       ticker:'XAU-EUR', qty:0.902,  sector:'commodities', currency:'EUR', unit:'troy oz'},
   {name:'Silver Miners (SLVR)',ticker:'SLVR',    qty:40,     sector:'commodities', currency:'USD'},
   {name:'Copper Miners (COPX)',ticker:'COPX',    qty:22,     sector:'commodities', currency:'USD'},
@@ -253,7 +253,7 @@ var positions = [
   {name:'Palladium 2x (2PAL)',ticker:'2PAL.L',  qty:100,    sector:'commodities', currency:'GBP'},
   {name:'Silver 2x (0FHY)',    ticker:'0FHY.L',  qty:30,     sector:'commodities', currency:'GBP'},
   // CRYPTO (direct in EUR via Bitvavo)
-  {name:'Bitcoin',             ticker:'BTC-EUR', qty:0.06501,sector:'crypto',      currency:'EUR'},
+  {name:'Bitcoin',             ticker:'BTC-EUR', qty:0.065,  sector:'crypto',      currency:'EUR'},
   {name:'Chainlink',           ticker:'LINK-EUR',qty:88.08,  sector:'crypto',      currency:'EUR'},
 ];
 
@@ -317,8 +317,8 @@ function fetchBitvavo(market){
 var YAHOO_TICKER = {
   'XAU-EUR': 'XAUEUR=X',
   'XAG-EUR': 'XAGEUR=X',
-  'BTC-EUR':  'BTC-EUR',
-  'LINK-EUR': 'LINK-EUR',
+  'BTC-EUR':  'BTCEUR=X',
+  'LINK-EUR': 'LINKEUR=X',
   'RMS.PA':   'RMS.PA',
   'ASML.AS':  'ASML.AS',
   'MCE.DE':   'MCE.DE',
