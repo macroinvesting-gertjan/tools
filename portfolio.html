@@ -273,75 +273,31 @@ function toEur(price, cur){
   return price;
 }
 
-// ─── KOERSEN OPHALEN ──────────────────────────────────────────────────
-// CORS proxies — twee tegelijk, pak de snelste (race)
-var PROXIES = [
-  function(u){ return 'https://api.allorigins.win/get?url=' + encodeURIComponent(u); },
-  function(u){ return 'https://corsproxy.io/?' + encodeURIComponent(u); }
-];
+// ─── CLOUDFLARE WORKER PROXY ─────────────────────────────────────────
+var WORKER_URL = 'https://financeproxy.macro-investing-gertjan.workers.dev';
 
-// Haal een URL op via de snelste proxy; timeout na 7s per proxy
-function fetchViaProxy(targetUrl){
-  var attempts = PROXIES.map(function(mkProxy){
-    var proxyUrl = mkProxy(targetUrl);
-    var ctrl = new AbortController();
-    var timer = setTimeout(function(){ ctrl.abort(); }, 7000);
-    return fetch(proxyUrl, {signal: ctrl.signal})
-      .then(function(r){
-        clearTimeout(timer);
-        if(!r.ok) throw new Error('http ' + r.status);
-        return r.json();
-      })
-      .then(function(outer){
-        // allorigins wraps in {contents:...}, corsproxy.io geeft raw JSON terug
-        if(outer && outer.contents !== undefined){
-          return typeof outer.contents === 'string' ? JSON.parse(outer.contents) : outer.contents;
-        }
-        return outer;
-      });
-  });
-  return Promise.any ? Promise.any(attempts) : new Promise(function(res, rej){
-    var done = false, fails = 0;
-    attempts.forEach(function(p){
-      p.then(function(v){ if(!done){ done=true; res(v); } }).catch(function(){ if(++fails===attempts.length) rej(new Error('all proxies failed')); });
-    });
+// Timeout helper
+function withTimeout(promise, ms){
+  return new Promise(function(res, rej){
+    var t = setTimeout(function(){ rej(new Error('timeout na ' + ms + 'ms')); }, ms);
+    promise.then(function(v){ clearTimeout(t); res(v); }, function(e){ clearTimeout(t); rej(e); });
   });
 }
 
-// Yahoo Finance — parse het resultaat
-function parseYahooJson(data){
-  if(!data || !data.chart || !data.chart.result || !data.chart.result[0])
-    throw new Error('geen resultaat in Yahoo response');
-  var meta  = data.chart.result[0].meta;
-  var price = meta.regularMarketPrice;
-  if(!price || isNaN(price)) throw new Error('prijs null/NaN');
-  var prev = meta.chartPreviousClose || meta.regularMarketPreviousClose || price;
-  var chg  = prev ? ((price - prev) / prev * 100) : 0;
-  var cur  = (meta.currency || 'USD').toUpperCase();
-  return {price: price, change: chg, currency: cur};
+// Haal één ticker op via de Worker
+function fetchWorker(ticker, type){
+  var url = WORKER_URL + '?ticker=' + encodeURIComponent(ticker)
+    + (type ? '&type=' + type : '');
+  return withTimeout(
+    fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      if(d.error) throw new Error(d.error);
+      return d; // {price, change, currency, source}
+    }),
+    10000
+  );
 }
 
-function fetchYahoo(yahooTicker){
-  var url = 'https://query1.finance.yahoo.com/v8/finance/chart/'
-            + encodeURIComponent(yahooTicker)
-            + '?interval=1d&range=2d';
-  return fetchViaProxy(url).then(parseYahooJson);
-}
-
-// Methode 2: Bitvavo publieke API voor crypto (geen key nodig)
-function fetchBitvavo(market){
-  var url = 'https://api.bitvavo.com/v2/' + encodeURIComponent(market) + '/ticker/24h';
-  return fetchViaProxy(url)
-    .then(function(d){
-      var price = parseFloat(d.last);
-      var open  = parseFloat(d.open);
-      if(!price || isNaN(price)) throw new Error('bitvavo geen prijs');
-      var chg = open ? ((price - open) / open * 100) : 0;
-      return {price: price, change: chg, currency: 'EUR'};
-    });
-}
-
-// Yahoo-tickers (goud/zilver in EUR via XAUEUR=X / XAGEUR=X)
+// Yahoo-tickers mapping (goud/zilver in EUR via XAUEUR=X / XAGEUR=X)
 // LINK: LINKEUR=X bestaat NIET op Yahoo → altijd Bitvavo
 var YAHOO_TICKER = {
   'XAU-EUR':  'XAUEUR=X',
@@ -359,8 +315,8 @@ function getYahooTicker(ticker){
   return YAHOO_TICKER[ticker] || ticker;
 }
 
-// Statische fallbacks — worden gemarkeerd met ~ als ALLE live-methodes falen
-// Bijgewerkt december 2025 (approximatief)
+// Statische fallbacks — gemarkeerd met ~ als alles faalt
+// Bijgewerkt december 2025
 var STATIC = {
   'XAU-EUR':  3100,  'XAG-EUR':  36.0,
   'BTC-EUR':  94000, 'LINK-EUR':  13.0,
@@ -393,9 +349,9 @@ function savePriceCache(){
 function fetchOne(p){
   var t = p.ticker;
 
-  // Chainlink: Yahoo heeft geen LINKEUR=X — primair Bitvavo
+  // Chainlink: Yahoo heeft geen LINKEUR=X — via Bitvavo
   if(t === 'LINK-EUR'){
-    return fetchBitvavo('LINK-EUR')
+    return fetchWorker('LINK-EUR', 'bitvavo')
       .catch(function(){
         var c = priceCache[t];
         if(c) return Object.assign({}, c, {isCache:true});
@@ -406,8 +362,8 @@ function fetchOne(p){
 
   // Bitcoin: probeer Yahoo, dan Bitvavo
   if(t === 'BTC-EUR'){
-    return fetchYahoo('BTCEUR=X')
-      .catch(function(){ return fetchBitvavo('BTC-EUR'); })
+    return fetchWorker('BTCEUR=X', 'yahoo')
+      .catch(function(){ return fetchWorker('BTC-EUR', 'bitvavo'); })
       .catch(function(){
         var c = priceCache[t];
         if(c) return Object.assign({}, c, {isCache:true});
@@ -416,8 +372,8 @@ function fetchOne(p){
       });
   }
 
-  // Alles overig: Yahoo via dubbele proxy race
-  return fetchYahoo(getYahooTicker(t))
+  // Alles overig: Yahoo via Worker
+  return fetchWorker(getYahooTicker(t), 'yahoo')
     .catch(function(){
       var c = priceCache[t];
       if(c) return Object.assign({}, c, {isCache:true});
@@ -429,10 +385,10 @@ function fetchOne(p){
 function loadPrices(){
   document.getElementById('statusMsg').textContent = '⧗ Koersen ophalen…';
 
-  // Haal wisselkoersen op (ook via race)
+  // Wisselkoersen ophalen
   var fxP = [
-    fetchYahoo('EURUSD=X').catch(function(){ return null; }),
-    fetchYahoo('EURGBP=X').catch(function(){ return null; })
+    fetchWorker('EURUSD=X', 'yahoo').catch(function(){ return null; }),
+    fetchWorker('EURGBP=X', 'yahoo').catch(function(){ return null; })
   ];
 
   Promise.all(fxP).then(function(fx){
@@ -457,20 +413,19 @@ function loadPrices(){
     renderTable();
     renderSummary();
     var ts = new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-    var livePct = Math.round((loaded/(positions.length))*100);
     if(loaded === 0 && cached === 0){
       document.getElementById('statusMsg').innerHTML =
         '⚠️ Kon geen live koersen ophalen — indicatieve koersen getoond. '
         + '<button class="refresh-btn" onclick="loadPrices()" style="margin-left:8px">↻ Probeer opnieuw</button>';
     } else if(loaded > 0){
       document.getElementById('statusMsg').textContent =
-        '✅ ' + loaded + ' live · '
-        + (cached>0 ? cached+' gecached · ' : '')
-        + (fallback>0 ? fallback+' indicatief ~ · ' : '')
-        + 'Bijgewerkt om ' + ts;
+        '✅ ' + loaded + ' live'
+        + (cached>0 ? ' · ' + cached + ' gecached' : '')
+        + (fallback>0 ? ' · ' + fallback + ' indicatief ~' : '')
+        + ' · Bijgewerkt om ' + ts;
     } else {
       document.getElementById('statusMsg').textContent =
-        '📋 Gecachede koersen getoond · ' + ts;
+        '📋 Gecachede koersen · ' + ts;
     }
     document.getElementById('lastUpdated').textContent = 'Live · ' + ts;
   }).catch(function(e){
