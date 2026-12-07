@@ -244,8 +244,8 @@ var positions = [
   {name:'Microsoft',           ticker:'MSFT',   qty:2,     sector:'stocks',      currency:'USD'},
   {name:'Medpace',             ticker:'MEDP',   qty:1,     sector:'stocks',      currency:'USD'},
   // COMMODITIES
-  {name:'Physical Silver',     ticker:'XAG=X',  qty:4.394, sector:'commodities', currency:'USD', unit:'troy oz', note:'136,65 g ÷ 31.1'},
-  {name:'Physical Gold',       ticker:'XAU=X',  qty:0.902, sector:'commodities', currency:'USD', unit:'troy oz'},
+  {name:'Physical Silver',     ticker:'XAG=X',  qty:4.394, sector:'commodities', currency:'EUR', unit:'troy oz', note:'136,65 g ÷ 31.1'},
+  {name:'Physical Gold',       ticker:'XAU=X',  qty:0.902, sector:'commodities', currency:'EUR', unit:'troy oz'},
   {name:'Silver Miners (SLVR)',ticker:'SLVR',   qty:40,    sector:'commodities', currency:'USD'},
   {name:'Copper Miners (COPX)',ticker:'COPX',   qty:22,    sector:'commodities', currency:'USD'},
   {name:'Corn 2x (4RT4)',      ticker:'4RT4.L', qty:1000,  sector:'commodities', currency:'GBP'},
@@ -259,55 +259,185 @@ var positions = [
 
 // ─── PRIJZEN OPHALEN ──────────────────────────────────────────────────
 var prices = {}; // ticker -> {price, change, currency}
-var eurUsd = EUR_USD;
+var eurUsd = 1.05; // fallback
 var eurGbp = 0.84; // fallback
 
 function fmt(n){ return '€ ' + n.toLocaleString('nl-NL',{minimumFractionDigits:0,maximumFractionDigits:0}); }
 function fmtP(n){ return (n>=0?'+':'')+n.toFixed(2)+'%'; }
 
-function toEur(price, cur){
-  if(cur==='EUR') return price;
-  if(cur==='USD') return price / eurUsd;
-  if(cur==='GBP') return price / eurGbp * (1/eurUsd) * eurUsd / (eurGbp); // GBP→EUR
-  return price;
-}
 function toEurDirect(price, cur){
   if(cur==='EUR') return price;
   if(cur==='USD') return price / eurUsd;
   if(cur==='GBP') return price / eurGbp;
+  if(cur==='GBX') return price / eurGbp / 100;
   return price;
 }
 
-// Yahoo Finance via allorigins proxy
+// ─── TradingView ticker mapping ───────────────────────────────────────
+// TradingView symbolen voor elk asset
+var TV_SYMBOLS = {
+  // Stocks
+  'O':       'NYSE:O',
+  'NVO':     'NYSE:NVO',
+  'KNSL':    'NYSE:KNSL',
+  'RACE':    'NYSE:RACE',
+  'SPGI':    'NYSE:SPGI',
+  'RMS.PA':  'EURONEXT:RMS',
+  'BKNG':    'NASDAQ:BKNG',
+  'ASML.AS': 'NASDAQ:ASML',
+  'ISRG':    'NASDAQ:ISRG',
+  'NFLX':    'NASDAQ:NFLX',
+  'VICI':    'NYSE:VICI',
+  'MCE.DE':  'XETR:MCE',
+  'GOOGL':   'NASDAQ:GOOGL',
+  'ROL':     'NYSE:ROL',
+  'MSFT':    'NASDAQ:MSFT',
+  'MEDP':    'NASDAQ:MEDP',
+  // Commodities
+  'XAG=X':   'TVC:SILVEREUR',
+  'XAU=X':   'TVC:GOLDEUR',
+  'SLVR':    'AMEX:SLVR',
+  'COPX':    'AMEX:COPX',
+  '4RT4.L':  'LSE:4RT4',
+  'PBR':     'NYSE:PBR',
+  '2PAL.L':  'LSE:2PAL',
+  '0FHY.L':  'LSE:0FHY',
+  // Crypto
+  'BTC-EUR':  'BITSTAMP:BTCEUR',
+  'LINK-EUR': 'BINANCE:LINKEUR',
+  // FX
+  'EURUSD=X': 'FX:EURUSD',
+  'EURGBP=X': 'FX:EURGBP',
+};
+
+// TradingView widget datafeed (gratis, geen API key nodig)
+// Gebruikt dezelfde feed als de TradingView ticker tape widget
+function fetchTV(ticker){
+  var sym = TV_SYMBOLS[ticker];
+  if(!sym) return Promise.reject(new Error('no TV symbol for '+ticker));
+
+  // TradingView's publieke symbol-info endpoint via allorigins proxy
+  var url = 'https://symbol-search.tradingview.com/symbol_search/v3/?text='+encodeURIComponent(sym.split(':')[1])+'&exchange='+encodeURIComponent(sym.split(':')[0])+'&type=&domain=production';
+  // Alternatief: gebruik de quotes endpoint die de ticker tape ook gebruikt
+  var quotesUrl = 'https://quotes.tradingview.com/quotes?symbols='+encodeURIComponent(sym);
+  var proxy = 'https://api.allorigins.win/get?url='+encodeURIComponent(quotesUrl);
+
+  return fetch(proxy)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var raw = typeof data.contents === 'string' ? JSON.parse(data.contents) : data;
+      // TradingView quotes response format
+      if(raw.d && raw.d[0] && raw.d[0].s === 'ok'){
+        var v = raw.d[0].v;
+        var price = v.lp || v.close;  // last price
+        var prev  = v.prev_close_price || v.pc || price;
+        var chg   = prev ? ((price - prev) / prev * 100) : (v.ch_percent || 0);
+        var cur   = (v.currency_code || 'USD').toUpperCase();
+        return {price: price, change: chg, currency: cur};
+      }
+      throw new Error('TV parse fail');
+    });
+}
+
+// Yahoo Finance via allorigins als backup
 function fetchYahoo(ticker){
   var url = 'https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ticker)+'?interval=1d&range=1d';
   var proxy = 'https://api.allorigins.win/get?url='+encodeURIComponent(url);
   return fetch(proxy)
     .then(function(r){ return r.json(); })
     .then(function(data){
-      var raw = JSON.parse(data.contents);
+      var raw = typeof data.contents === 'string' ? JSON.parse(data.contents) : data;
       var meta = raw.chart.result[0].meta;
       var price = meta.regularMarketPrice;
-      var prev  = meta.chartPreviousClose || meta.previousClose || price;
+      var prev  = meta.chartPreviousClose || meta.regularMarketPreviousClose || price;
       var chg   = prev ? ((price - prev) / prev * 100) : 0;
       var cur   = (meta.currency || 'USD').toUpperCase();
       return {price: price, change: chg, currency: cur};
     });
 }
 
-function loadPrices(){
-  document.getElementById('statusMsg').textContent = '⏳ Koersen ophalen...';
+// Bitvavo publieke API voor BTC-EUR (geen API key nodig)
+function fetchBitvavo(market){
+  var url = 'https://api.bitvavo.com/v2/'+encodeURIComponent(market)+'/ticker/24h';
+  var proxy = 'https://api.allorigins.win/get?url='+encodeURIComponent(url);
+  return fetch(proxy)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var raw = typeof data.contents === 'string' ? JSON.parse(data.contents) : data;
+      var price = parseFloat(raw.last);
+      var open  = parseFloat(raw.open);
+      var chg   = open ? ((price - open) / open * 100) : 0;
+      if(isNaN(price)) throw new Error('no price');
+      return {price: price, change: chg, currency: 'EUR'};
+    });
+}
 
-  // Haal EUR/USD en EUR/GBP op voor wisselkoersomrekening
-  var fxTickers = ['EURUSD=X','EURGBP=X'];
-  var stockFetches = positions.map(function(p){ return fetchYahoo(p.ticker).catch(function(){ return null; }); });
-  var fxFetches    = fxTickers.map(function(t){ return fetchYahoo(t).catch(function(){ return null; }); });
+// CoinGecko voor crypto fallback
+function fetchCoinGecko(coinId){
+  var url = 'https://api.coingecko.com/api/v3/simple/price?ids='+coinId+'&vs_currencies=eur&include_24hr_change=true';
+  var proxy = 'https://api.allorigins.win/get?url='+encodeURIComponent(url);
+  return fetch(proxy)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var raw = typeof data.contents === 'string' ? JSON.parse(data.contents) : data;
+      var info = raw[coinId];
+      if(!info || !info.eur) throw new Error('no data');
+      return {price: info.eur, change: info.eur_24h_change || 0, currency: 'EUR'};
+    });
+}
+
+// Vaste indicatieve koersen als alle bronnen falen (worden gemarkeerd met ~)
+var FALLBACK_PRICES = {
+  'XAG=X':   {price: 29.0,  change: 0, currency: 'EUR', isFallback: true},
+  'XAU=X':   {price: 2520,  change: 0, currency: 'EUR', isFallback: true},
+  'BTC-EUR':  {price: 94000, change: 0, currency: 'EUR', isFallback: true},
+  'LINK-EUR': {price: 15.5,  change: 0, currency: 'EUR', isFallback: true},
+  'SLVR':    {price: 30,   change: 0, currency: 'USD', isFallback: true},
+  'COPX':    {price: 38,   change: 0, currency: 'USD', isFallback: true},
+  '4RT4.L':  {price: 3.5,  change: 0, currency: 'GBP', isFallback: true},
+  'PBR':     {price: 15.0, change: 0, currency: 'USD', isFallback: true},
+  '2PAL.L':  {price: 10.0, change: 0, currency: 'GBP', isFallback: true},
+  '0FHY.L':  {price: 25.0, change: 0, currency: 'GBP', isFallback: true},
+};
+
+function fetchAsset(p){
+  var ticker = p.ticker;
+  // Crypto: TV → CoinGecko → fallback
+  if(ticker === 'BTC-EUR'){
+    return fetchTV(ticker)
+      .catch(function(){ return fetchBitvavo('BTC-EUR'); })
+      .catch(function(){ return fetchYahoo(ticker); })
+      .catch(function(){ return fetchCoinGecko('bitcoin'); })
+      .catch(function(){ return FALLBACK_PRICES[ticker]; });
+  }
+  if(ticker === 'LINK-EUR'){
+    return fetchTV(ticker)
+      .catch(function(){ return fetchBitvavo('LINK-EUR'); })
+      .catch(function(){ return fetchYahoo(ticker); })
+      .catch(function(){ return fetchCoinGecko('chainlink'); })
+      .catch(function(){ return FALLBACK_PRICES[ticker]; });
+  }
+  // Alles anders: TV → Yahoo → fallback
+  return fetchTV(ticker)
+    .catch(function(){ return fetchYahoo(ticker); })
+    .catch(function(){ return FALLBACK_PRICES[ticker] || null; });
+}
+
+function loadPrices(){
+  document.getElementById('statusMsg').textContent = '⧗ Koersen ophalen via TradingView...';
+
+  var fxFetches = [
+    fetchTV('EURUSD=X').catch(function(){ return fetchYahoo('EURUSD=X'); }).catch(function(){ return null; }),
+    fetchTV('EURGBP=X').catch(function(){ return fetchYahoo('EURGBP=X'); }).catch(function(){ return null; })
+  ];
+  var assetFetches = positions.map(function(p){
+    return fetchAsset(p).catch(function(){ return FALLBACK_PRICES[p.ticker]||null; });
+  });
 
   Promise.all(fxFetches).then(function(fxResults){
-    if(fxResults[0]) eurUsd = fxResults[0].price;
-    if(fxResults[1]) eurGbp = fxResults[1].price;
-
-    return Promise.all(stockFetches);
+    if(fxResults[0] && fxResults[0].price) eurUsd = fxResults[0].price;
+    if(fxResults[1] && fxResults[1].price) eurGbp = fxResults[1].price;
+    return Promise.all(assetFetches);
   }).then(function(results){
     var loaded = 0;
     results.forEach(function(res, i){
@@ -316,7 +446,6 @@ function loadPrices(){
         loaded++;
       }
     });
-
     renderTable();
     renderSummary();
     var now = new Date();
@@ -324,112 +453,8 @@ function loadPrices(){
     document.getElementById('statusMsg').textContent = '✅ Bijgewerkt om ' + ts + ' (' + loaded + '/' + positions.length + ' koersen geladen)';
     document.getElementById('lastUpdated').textContent = 'Live · ' + ts;
   }).catch(function(e){
-    document.getElementById('statusMsg').textContent = '⚠️ Fout bij ophalen koersen. Probeer te vernieuwen.';
+    document.getElementById('statusMsg').textContent = '⚠️ Fout bij ophalen. Probeer te vernieuwen.';
   });
-}
-
-function renderTable(){
-  var sectors = {stocks:[],commodities:[],crypto:[]};
-  positions.forEach(function(p){
-    var pd = prices[p.ticker];
-    var priceEur = pd ? toEurDirect(pd.price, pd.currency) : null;
-    var value    = priceEur != null ? priceEur * p.qty : null;
-    p._value = value || 0;
-    p._priceEur = priceEur;
-    p._change = pd ? pd.change : null;
-    p._priceRaw = pd ? pd.price : null;
-    p._priceCur = pd ? pd.currency : p.currency;
-    sectors[p.sector].push(p);
-  });
-
-  // Totaal voor %-berekening
-  var total = positions.reduce(function(s,p){ return s + p._value; },0) + CASH;
-
-  var html = '';
-
-  // Helper voor rij
-  function row(p, maxVal){
-    var priceStr = p._priceRaw != null
-      ? p._priceCur + ' ' + p._priceRaw.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})
-      : '<span class="price-loading"></span>';
-    var valueStr = p._value ? fmt(p._value) : '<span class="price-loading"></span>';
-    var pct = total ? (p._value / total * 100) : 0;
-    var pctStr = pct ? pct.toFixed(1)+'%' : '—';
-    var barW = maxVal ? Math.round(p._value / maxVal * 100) : 0;
-    var barColor = p.sector==='stocks'?'#74C69D': p.sector==='commodities'?'#D9A93A':'#818CF8';
-    var chgClass = p._change==null?'change-neu': p._change>0?'change-pos': p._change<0?'change-neg':'change-neu';
-    var chgStr = p._change!=null ? fmtP(p._change) : '—';
-    var sectorLabel = p.sector==='stocks'?'<span class="sector-stocks">Stocks</span>':
-                      p.sector==='commodities'?'<span class="sector-commodities">Commodities</span>':
-                      '<span class="sector-crypto">Crypto</span>';
-    var qtyStr = p.unit ? p.qty.toLocaleString('nl-NL',{maximumFractionDigits:3})+' '+p.unit : p.qty.toLocaleString('nl-NL',{maximumFractionDigits:4});
-    return '<tr>'
-      +'<td><div class="td-asset">'+p.name+'</div><div class="td-ticker">'+p.ticker+'</div></td>'
-      +'<td class="td-sector">'+sectorLabel+'</td>'
-      +'<td class="td-num">'+qtyStr+'</td>'
-      +'<td class="td-num td-price">'+priceStr+'</td>'
-      +'<td class="td-num td-change"><span class="'+chgClass+'">'+chgStr+'</span></td>'
-      +'<td class="td-num td-eur">'+valueStr+'</td>'
-      +'<td class="td-num td-pct">'+pctStr+'</td>'
-      +'<td class="bar-cell"><div class="mini-bar"><div class="mini-fill" style="width:'+barW+'%;background:'+barColor+'"></div></div></td>'
-      +'</tr>';
-  }
-
-  ['stocks','commodities','crypto'].forEach(function(sec){
-    var list = sectors[sec];
-    if(!list.length) return;
-    var label = sec==='stocks'?'📈 Stocks': sec==='commodities'?'🥇 Commodities':'₿ Crypto';
-    var maxVal = Math.max.apply(null, list.map(function(p){ return p._value||0; }));
-    html += '<tr class="section-head"><td colspan="8">'+label+'</td></tr>';
-    list.sort(function(a,b){ return b._value - a._value; }).forEach(function(p){ html += row(p, maxVal); });
-  });
-
-  // Cash row
-  var cashPct = total ? (CASH/total*100).toFixed(1) : '—';
-  html += '<tr class="section-head"><td colspan="8">💶 Cash</td></tr>';
-  html += '<tr>'
-    +'<td><div class="td-asset">Cash (DeGiro)</div></td>'
-    +'<td class="td-sector"><span class="sector-cash">Cash</span></td>'
-    +'<td class="td-num">—</td><td class="td-num">—</td><td class="td-num">—</td>'
-    +'<td class="td-num td-eur">'+fmt(CASH)+'</td>'
-    +'<td class="td-num td-pct">'+cashPct+'%</td>'
-    +'<td class="bar-cell"><div class="mini-bar"><div class="mini-fill" style="width:100%;background:#3D4A66"></div></div></td>'
-    +'</tr>';
-
-  document.getElementById('tableBody').innerHTML = html;
-}
-
-function renderSummary(){
-  var totals = {stocks:0, commodities:0, crypto:0};
-  positions.forEach(function(p){ if(totals[p.sector]!==undefined) totals[p.sector] += p._value||0; });
-  var grandTotal = totals.stocks + totals.commodities + totals.crypto + CASH;
-
-  document.getElementById('sumTotal').textContent = fmt(grandTotal);
-  document.getElementById('heroTotal').textContent = fmt(grandTotal);
-  document.getElementById('sumDate').textContent = new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
-
-  ['stocks','commodities','crypto'].forEach(function(sec){
-    var pct = grandTotal ? (totals[sec]/grandTotal*100) : 0;
-    var el = document.getElementById('sum'+sec.charAt(0).toUpperCase()+sec.slice(1));
-    if(el) el.textContent = fmt(totals[sec]);
-    var pelEl = document.getElementById('sum'+sec.charAt(0).toUpperCase()+sec.slice(1)+'Pct');
-    if(pelEl) pelEl.textContent = pct.toFixed(1)+'% of portfolio';
-  });
-
-  var cashPct = grandTotal ? (CASH/grandTotal*100) : 0;
-  var stocksPct = grandTotal ? (totals.stocks/grandTotal*100) : 0;
-  var commPct   = grandTotal ? (totals.commodities/grandTotal*100) : 0;
-  var cryptoPct = grandTotal ? (totals.crypto/grandTotal*100) : 0;
-
-  document.getElementById('allocStocks').style.width      = stocksPct+'%';
-  document.getElementById('allocCommodities').style.width = commPct+'%';
-  document.getElementById('allocCrypto').style.width      = cryptoPct+'%';
-  document.getElementById('allocCash').style.width        = cashPct+'%';
-
-  document.getElementById('legStocks').textContent      = 'Stocks '+stocksPct.toFixed(1)+'%';
-  document.getElementById('legCommodities').textContent = 'Commodities '+commPct.toFixed(1)+'%';
-  document.getElementById('legCrypto').textContent      = 'Crypto '+cryptoPct.toFixed(1)+'%';
-  document.getElementById('legCash').textContent        = 'Cash '+cashPct.toFixed(1)+'%';
 }
 
 // ─── PASSWORD GATE ────────────────────────────────────────────────────
