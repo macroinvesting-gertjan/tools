@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Builder Guide — Macro Investing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0F1626;--bg2:#17213A;--fg:#EDEBE3;--fg2:#A4ABBA;--fg3:#5A6378;
+  --accent:#1B4332;--accent2:#74C69D;--accentlt:#1C2E22;
+  --gold:#D9A93A;--goldlt:#2A2010;
+  --border:#2B3656;--font:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6}
+
+/* Nav */
+.nav{background:#fff;border-bottom:1px solid #E0E0E0;padding:0 max(20px,env(safe-area-inset-left,0px))}
+.nav-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:6px;height:52px;overflow-x:auto;white-space:nowrap}
+.nav-brand{font-family:'Lora',Georgia,serif;font-size:15px;font-weight:700;color:#1B4332;margin-right:12px;flex-shrink:0}
+.nav a{color:#4B4B55;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
+.nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
+
+/* Lock overlay */
+#lock-overlay{position:fixed;inset:0;background:rgba(15,22,38,0.97);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.lock-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:36px 32px;max-width:380px;width:100%;text-align:center}
+.lock-icon{font-size:40px;margin-bottom:16px}
+.lock-box h2{font-family:'Lora',Georgia,serif;font-size:22px;margin:0 0 8px}
+.lock-box p{font-size:14px;color:var(--fg2);margin:0 0 24px}
+.lock-input{width:100%;padding:11px 14px;background:#0F1626;border:1px solid var(--border);border-radius:8px;color:var(--fg);font-size:15px;outline:none;transition:border-color .2s;text-align:center;letter-spacing:.1em}
+.lock-input:focus{border-color:var(--accent2)}
+.lock-btn{margin-top:12px;width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.lock-btn:hover{opacity:.88}
+.lock-err{margin-top:10px;font-size:13px;color:#E05C5C;min-height:18px}
+.lock-note{margin-top:16px;font-size:12px;color:var(--fg3)}
+.lock-note a{color:var(--accent2);text-decoration:none}
+
+/* Page */
+.page{max-width:960px;margin:0 auto;padding:40px max(20px,env(safe-area-inset-left,0px)) 60px}
+.page-header{margin-bottom:28px}
+.page-header h1{font-family:'Lora',Georgia,serif;font-size:clamp(22px,4vw,34px);margin:0 0 10px;line-height:1.2}
+.page-header p{font-size:15px;color:var(--fg2);margin:0}
+.tag{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:14px}
+.tag.premium{background:var(--goldlt);color:var(--gold)}
+
+/* Steps overview */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:36px}
+.step-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.step-num{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
+.step-title{font-size:14px;font-weight:700;color:var(--fg)}
+
+/* PDF viewer */
+.pdf-wrapper{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:28px}
+.pdf-toolbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.pdf-toolbar-title{font-size:14px;font-weight:700;color:var(--fg)}
+.pdf-toolbar-sub{font-size:12px;color:var(--fg3);margin-top:2px}
+.download-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:9px 18px;border-radius:8px;transition:opacity .15s;border:none;cursor:pointer}
+.download-btn:hover{opacity:.88}
+.pdf-embed{width:100%;height:75vh;min-height:500px;border:none;display:block}
+
+/* Footer */
+.footer{text-align:center;padding:20px;font-size:11px;color:var(--fg3);border-top:1px solid var(--border)}
+.footer a{color:var(--accent2);text-decoration:none}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">Macro Investing — Gertjan</span>
+    <a href="index.html">Home</a>
+    <a href="macro-dashboard.html">Macro Dashboard</a>
+    <a href="checklist.html">Checklist</a>
+    <a href="dcf-calculator.html">DCF Calculator</a>
+    <a href="articles.html">Macro Articles</a>
+    <a href="portfolio.html">Portfolio</a>
+  </div>
+</nav>
+
+<!-- Lock overlay -->
+<div id="lock-overlay">
+  <div class="lock-box">
+    <div class="lock-icon">🔒</div>
+    <h2>Premium Content</h2>
+    <p>This guide is exclusively available to premium members. Enter your access code to continue.</p>
+    <input class="lock-input" id="pw-input" type="password" placeholder="Enter access code" autocomplete="off">
+    <button class="lock-btn" onclick="checkPw()">Unlock Guide</button>
+    <div class="lock-err" id="pw-err"></div>
+    <div class="lock-note">Not a member yet? <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">Subscribe on Substack →</a></div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="tag premium">⭐ Premium</span>
+    <h1>How to Build Your Own Portfolio</h1>
+    <p>8-step guide by Gertjan — from defining your goal to tracking your performance.</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card"><div class="step-num">Step 1</div><div class="step-title">Define your goal</div></div>
+    <div class="step-card"><div class="step-num">Step 2</div><div class="step-title">Time horizon</div></div>
+    <div class="step-card"><div class="step-num">Step 3</div><div class="step-title">Asset allocation</div></div>
+    <div class="step-card"><div class="step-num">Step 4</div><div class="step-title">Cash allocation</div></div>
+    <div class="step-card"><div class="step-num">Step 5</div><div class="step-title">Position sizes</div></div>
+    <div class="step-card"><div class="step-num">Step 6</div><div class="step-title">Buying & selling</div></div>
+    <div class="step-card"><div class="step-num">Step 7</div><div class="step-title">Track performance</div></div>
+    <div class="step-card"><div class="step-num">Step 8</div><div class="step-title">Platforms / brokers</div></div>
+  </div>
+
+  <div class="pdf-wrapper">
+    <div class="pdf-toolbar">
+      <div>
+        <div class="pdf-toolbar-title">How to Build Your Own Portfolio.pdf</div>
+        <div class="pdf-toolbar-sub">13 pages · Macro Investing — Gertjan</div>
+      </div>
+      <a class="download-btn" id="download-link" href="How_to_build_your_own_portfolio.pdf" download="How_to_build_your_own_portfolio.pdf">
+        ⬇ Download PDF
+      </a>
+    </div>
+    <iframe class="pdf-embed" id="pdf-frame" src="How_to_build_your_own_portfolio.pdf" title="Portfolio Builder Guide"></iframe>
+  </div>
+</div>
+
+<div class="footer">
+  © 2026 <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">Macro Investing — Gertjan</a> · Not financial advice · Educational purposes only
+</div>
+
+<script>
+var PASS = 'macroinvesting33';
+var KEY  = 'mi-premium';
+
+function unlock() {
+  document.getElementById('lock-overlay').style.display = 'none';
+}
+
+// Check on load
+(function(){
+  try { if(localStorage.getItem(KEY)==='1') unlock(); } catch(e){}
+  document.getElementById('pw-input').addEventListener('keydown', function(e){
+    if(e.key==='Enter') checkPw();
+  });
+})();
+
+function checkPw() {
+  var val = document.getElementById('pw-input').value.trim();
+  if(val === PASS) {
+    try { localStorage.setItem(KEY,'1'); } catch(e){}
+    unlock();
+  } else {
+    var err = document.getElementById('pw-err');
+    err.textContent = 'Incorrect access code. Try again.';
+    document.getElementById('pw-input').value = '';
+    setTimeout(function(){ err.textContent=''; }, 3000);
+  }
+}
+</script>
+</body>
+</html>
