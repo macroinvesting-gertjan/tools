@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Live Portfolio — Macro Investing Gertjan</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
   --bg:#0F1626;--bg2:#17213A;--bg3:#1A2744;--fg:#EDEBE3;--fg2:#A4ABBA;--fg3:#5A6378;
@@ -63,6 +64,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .alloc-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2)}
 .alloc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 
+/* Live chart section */
+.chart-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:24px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.chart-title{font-size:13px;font-weight:700;color:var(--fg2);text-transform:uppercase;letter-spacing:.06em}
+.chart-meta{font-size:11px;color:var(--fg3)}
+.chart-wrap{position:relative;height:180px}
+
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead th{text-align:left;padding:10px 12px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg3);border-bottom:1px solid var(--border);white-space:nowrap}
@@ -80,7 +88,6 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
 .td-price{font-variant-numeric:tabular-nums;color:var(--fg2)}
 .td-eur{font-weight:600;font-variant-numeric:tabular-nums}
 .td-pct{color:var(--fg3);font-variant-numeric:tabular-nums}
-.td-change{}
 .change-pos{color:#22c55e}
 .change-neg{color:#ef4444}
 .change-neu{color:var(--fg3)}
@@ -136,9 +143,9 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
     <div class="hero-label">Premium — Live Portfolio</div>
     <h1>Gertjan's Portfolio</h1>
     <div class="hero-meta">
-      <span><span class="live-dot"></span>Live koersen</span>
-      <span id="lastUpdated">Laden...</span>
-      <span>Totale waarde: <strong id="heroTotal" style="color:var(--gold)">—</strong></span>
+      <span><span class="live-dot"></span>Live prices</span>
+      <span id="lastUpdated">Loading…</span>
+      <span>Total value: <strong id="heroTotal" style="color:var(--gold)">—</strong></span>
     </div>
   </div>
 </div>
@@ -146,15 +153,15 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
 <div class="page">
 
   <div class="status-bar">
-    <span id="statusMsg">⏳ Koersen ophalen...</span>
-    <button class="refresh-btn" onclick="loadPrices()">↻ Vernieuwen</button>
+    <span id="statusMsg">⏳ Fetching prices…</span>
+    <button class="refresh-btn" onclick="loadPrices()">↻ Refresh</button>
   </div>
 
   <div class="summary-grid">
     <div class="sum-card">
       <div class="sum-label">Total value</div>
       <div class="sum-value" id="sumTotal">—</div>
-      <div class="sum-sub" id="sumDate">laden...</div>
+      <div class="sum-sub" id="sumDate">loading…</div>
     </div>
     <div class="sum-card">
       <div class="sum-label">Stocks</div>
@@ -173,18 +180,18 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
     </div>
     <div class="sum-card">
       <div class="sum-label">Cash</div>
-      <div class="sum-value" style="color:var(--fg2)">€ 4.626</div>
-      <div class="sum-sub">handmatig bijgehouden</div>
+      <div class="sum-value" style="color:var(--fg2)" id="sumCash">—</div>
+      <div class="sum-sub">manually tracked</div>
     </div>
   </div>
 
   <div class="alloc-section">
-    <div class="alloc-title">Allocatie</div>
+    <div class="alloc-title">Allocation</div>
     <div class="alloc-bar-wrap" id="allocBar">
-      <div class="alloc-seg" id="allocStocks" style="width:0%;background:#74C69D"></div>
+      <div class="alloc-seg" id="allocStocks"      style="width:0%;background:#74C69D"></div>
       <div class="alloc-seg" id="allocCommodities" style="width:0%;background:#D9A93A"></div>
-      <div class="alloc-seg" id="allocCrypto" style="width:0%;background:#818CF8"></div>
-      <div class="alloc-seg" id="allocCash" style="width:0%;background:#3D4A66"></div>
+      <div class="alloc-seg" id="allocCrypto"      style="width:0%;background:#818CF8"></div>
+      <div class="alloc-seg" id="allocCash"        style="width:0%;background:#3D4A66"></div>
     </div>
     <div class="alloc-legend">
       <div class="alloc-item"><div class="alloc-dot" style="background:#74C69D"></div><span id="legStocks">Stocks —</span></div>
@@ -194,74 +201,85 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
     </div>
   </div>
 
+  <!-- Live portfolio value chart -->
+  <div class="chart-section">
+    <div class="chart-header">
+      <div class="chart-title">📈 Portfolio value — today</div>
+      <div class="chart-meta" id="chartMeta">Updates every 60 seconds · session started <span id="chartStartTime">—</span></div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="valueChart"></canvas>
+    </div>
+  </div>
+
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Asset</th>
           <th>Sector</th>
-          <th class="td-num">Aantal</th>
-          <th class="td-num">Koers</th>
-          <th class="td-num">Dag %</th>
-          <th class="td-num">Waarde (EUR)</th>
+          <th class="td-num">Quantity</th>
+          <th class="td-num">Price</th>
+          <th class="td-num">Day %</th>
+          <th class="td-num">Value (EUR)</th>
           <th class="td-num">% Portfolio</th>
           <th class="bar-cell"></th>
         </tr>
       </thead>
       <tbody id="tableBody">
-        <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--fg3)">⏳ Koersen worden opgehaald...</td></tr>
+        <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--fg3)">⏳ Fetching prices…</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="disclaimer">
-    Dit portfolio wordt gedeeld voor educatieve doeleinden en transparantie. Niets hier is beleggingsadvies. Ik beleg mijn eigen geld op basis van mijn eigen onderzoek en risicotolerantie. Doe altijd je eigen onderzoek. · <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">macrogertjan.substack.com</a>
+    This portfolio is shared for educational purposes and transparency. Nothing here constitutes investment advice. I invest my own money based on my own research and risk tolerance. Always do your own research. · <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">macrogertjan.substack.com</a>
   </div>
 </div>
 
 <script>
-// ─── PORTFOLIO POSITIES ───────────────────────────────────────────────
+// ─── PORTFOLIO POSITIONS ──────────────────────────────────────────────
 var CASH = 4635;
 var eurUsd = 1.05;
 var eurGbp = 0.84;
 
 var positions = [
-  // STOCKS (USD tenzij anders aangegeven)
-  {name:'Realty Income',       ticker:'O',       qty:40,     sector:'stocks',      currency:'USD'},
-  {name:'Novo Nordisk',        ticker:'NVO',     qty:48,     sector:'stocks',      currency:'USD'},
-  {name:'Kinsale Capital',     ticker:'KNSL',    qty:4,      sector:'stocks',      currency:'USD'},
-  {name:'Ferrari',             ticker:'RACE',    qty:4,      sector:'stocks',      currency:'USD'},
-  {name:'S&P Global',          ticker:'SPGI',    qty:3,      sector:'stocks',      currency:'USD'},
-  {name:'Hermès Intl',   ticker:'RMS.PA',  qty:1,      sector:'stocks',      currency:'EUR'},
-  {name:'Booking Holdings',    ticker:'BKNG',    qty:9,      sector:'stocks',      currency:'USD'},
-  {name:'ASML',                ticker:'ASML.AS', qty:1,      sector:'stocks',      currency:'EUR'},
-  {name:'Intuitive Surgical',  ticker:'ISRG',    qty:3,      sector:'stocks',      currency:'USD'},
-  {name:'Netflix',             ticker:'NFLX',    qty:20,     sector:'stocks',      currency:'USD'},
-  {name:'Vici Properties',     ticker:'VICI',    qty:50,     sector:'stocks',      currency:'USD'},
-  {name:'Chapters Group',      ticker:'CHG.DE',  qty:25,     sector:'stocks',      currency:'EUR'},
-  {name:'Alphabet',            ticker:'GOOGL',   qty:4,      sector:'stocks',      currency:'USD'},
-  {name:'Rollins',             ticker:'ROL',     qty:30,     sector:'stocks',      currency:'USD'},
-  {name:'Microsoft',           ticker:'MSFT',    qty:2,      sector:'stocks',      currency:'USD'},
-  {name:'Medpace',             ticker:'MEDP',    qty:1,      sector:'stocks',      currency:'USD'},
+  // STOCKS (USD unless noted)
+  {name:'Realty Income',        ticker:'O',        qty:40,     sector:'stocks',      currency:'USD'},
+  {name:'Novo Nordisk',         ticker:'NVO',      qty:48,     sector:'stocks',      currency:'USD'},
+  {name:'Kinsale Capital',      ticker:'KNSL',     qty:4,      sector:'stocks',      currency:'USD'},
+  {name:'Ferrari',              ticker:'RACE',     qty:4,      sector:'stocks',      currency:'USD'},
+  {name:'S&P Global',           ticker:'SPGI',     qty:3,      sector:'stocks',      currency:'USD'},
+  {name:'Hermès Intl',          ticker:'RMS.PA',   qty:1,      sector:'stocks',      currency:'EUR'},
+  {name:'Booking Holdings',     ticker:'BKNG',     qty:9,      sector:'stocks',      currency:'USD'},
+  {name:'ASML',                 ticker:'ASML.AS',  qty:1,      sector:'stocks',      currency:'EUR'},
+  {name:'Intuitive Surgical',   ticker:'ISRG',     qty:3,      sector:'stocks',      currency:'USD'},
+  {name:'Netflix',              ticker:'NFLX',     qty:20,     sector:'stocks',      currency:'USD'},
+  {name:'Vici Properties',      ticker:'VICI',     qty:50,     sector:'stocks',      currency:'USD'},
+  {name:'Chapters Group',       ticker:'CHG.DE',   qty:25,     sector:'stocks',      currency:'EUR'},
+  {name:'Alphabet',             ticker:'GOOGL',    qty:4,      sector:'stocks',      currency:'USD'},
+  {name:'Rollins',              ticker:'ROL',      qty:30,     sector:'stocks',      currency:'USD'},
+  {name:'Microsoft',            ticker:'MSFT',     qty:2,      sector:'stocks',      currency:'USD'},
+  {name:'Medpace',              ticker:'MEDP',     qty:1,      sector:'stocks',      currency:'USD'},
   // COMMODITIES
-  {name:'Physical Silver',     ticker:'XAG-EUR', qty:136.65, sector:'commodities', currency:'EUR', unit:'troy oz'},
-  {name:'Physical Gold',       ticker:'XAU-EUR', qty:0.902,  sector:'commodities', currency:'EUR', unit:'troy oz'},
-  {name:'Silver Miners (SLVR)',ticker:'SLVR',    qty:40,     sector:'commodities', currency:'USD'},
-  {name:'Copper Miners (COPX)',ticker:'COPX',    qty:22,     sector:'commodities', currency:'USD'},
-  {name:'Corn 2x (4RT4)',      ticker:'4RT4.L',  qty:1000,   sector:'commodities', currency:'GBX'},
-  {name:'Petroleo Brasileiro', ticker:'PBR',     qty:40,     sector:'commodities', currency:'USD'},
-  {name:'Palladium 2x (2PAL)',ticker:'2PAL.L',  qty:100,    sector:'commodities', currency:'GBP'},
-  {name:'Silver 2x (0FHY)',    ticker:'0FHY.L',  qty:30,     sector:'commodities', currency:'GBP'},
-  // CRYPTO (direct in EUR via Bitvavo)
-  {name:'Bitcoin',             ticker:'BTC-EUR', qty:0.065,  sector:'crypto',      currency:'EUR'},
-  {name:'Chainlink',           ticker:'LINK-EUR',qty:88.08,  sector:'crypto',      currency:'EUR'},
+  {name:'Physical Silver',      ticker:'XAG-EUR',  qty:136.65, sector:'commodities', currency:'EUR', unit:'troy oz'},
+  {name:'Physical Gold',        ticker:'XAU-EUR',  qty:0.902,  sector:'commodities', currency:'EUR', unit:'troy oz'},
+  {name:'Silver Miners (SLVR)', ticker:'SLVR',     qty:40,     sector:'commodities', currency:'USD'},
+  {name:'Copper Miners (COPX)', ticker:'COPX',     qty:22,     sector:'commodities', currency:'USD'},
+  {name:'Corn 2x (4RT4)',       ticker:'4RT4.L',   qty:1000,   sector:'commodities', currency:'GBX'},
+  {name:'Petroleo Brasileiro',  ticker:'PBR',      qty:40,     sector:'commodities', currency:'USD'},
+  {name:'Palladium 2x (2PAL)',  ticker:'2PAL.L',   qty:100,    sector:'commodities', currency:'GBP'},
+  {name:'Silver 2x (0FHY)',     ticker:'0FHY.L',   qty:30,     sector:'commodities', currency:'GBP'},
+  // CRYPTO
+  {name:'Bitcoin',              ticker:'BTC-EUR',  qty:0.065,  sector:'crypto',      currency:'EUR'},
+  {name:'Chainlink',            ticker:'LINK-EUR', qty:88.08,  sector:'crypto',      currency:'EUR'},
 ];
 
 // ─── HELPERS ──────────────────────────────────────────────────────────
 var prices = {};
 
 function fmt(n){
-  return '€ ' + n.toLocaleString('nl-NL',{minimumFractionDigits:0,maximumFractionDigits:0});
+  return '€ ' + n.toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:0});
 }
 function fmtP(n){ return (n>=0?'+':'')+n.toFixed(2)+'%'; }
 
@@ -276,46 +294,27 @@ function toEur(price, cur){
 // ─── CLOUDFLARE WORKER PROXY ─────────────────────────────────────────
 var WORKER_URL = 'https://financeproxy.macro-investing-gertjan.workers.dev';
 
-// Timeout helper
 function withTimeout(promise, ms){
   return new Promise(function(res, rej){
-    var t = setTimeout(function(){ rej(new Error('timeout na ' + ms + 'ms')); }, ms);
+    var t = setTimeout(function(){ rej(new Error('timeout after ' + ms + 'ms')); }, ms);
     promise.then(function(v){ clearTimeout(t); res(v); }, function(e){ clearTimeout(t); rej(e); });
   });
 }
 
-// Haal één ticker op via de Worker
 function fetchWorker(ticker, type){
   var url = WORKER_URL + '?ticker=' + encodeURIComponent(ticker)
     + (type ? '&type=' + type : '');
   return withTimeout(
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       if(d.error) throw new Error(d.error);
-      return d; // {price, change, currency, source}
+      return d;
     }),
     10000
   );
 }
 
-// Tickers die via yahoo_quote (v7) moeten gaan i.p.v. yahoo v8
-// (FX-paren en commodities werken beter via v7 quote endpoint)
-var YAHOO_QUOTE_TICKERS = {
-  'XAU-EUR': 'XAUEUR=X',
-  'XAG-EUR': 'XAGEUR=X',
-};
-
-// FX altijd via yahoo_quote
-var FX_TICKERS = {
-  'EURUSD=X': true,
-  'EURGBP=X': true,
-};
-
 function getYahooTicker(ticker){
-  var map = {
-    'XAU-EUR':  'XAUEUR=X',
-    'XAG-EUR':  'XAGEUR=X',
-    'BTC-EUR':  'BTCEUR=X',
-  };
+  var map = {'XAU-EUR':'XAUEUR=X','XAG-EUR':'XAGEUR=X','BTC-EUR':'BTCEUR=X'};
   return map[ticker] || ticker;
 }
 
@@ -324,8 +323,7 @@ function getYahooType(ticker){
   return 'yahoo';
 }
 
-// Statische fallbacks — gemarkeerd met ~ als alles faalt
-// Bijgewerkt december 2025
+// Static fallbacks — shown with ~ if all live methods fail
 var STATIC = {
   'XAU-EUR':  3100,  'XAG-EUR':  36.0,
   'BTC-EUR':  94000, 'LINK-EUR':  13.0,
@@ -342,7 +340,6 @@ var STATIC = {
   'ASML.AS':  650,   'CHG.DE':    45,
 };
 
-// Lokale cache: bij succes opslaan, bij fout als fallback gebruiken
 var priceCache = {};
 (function(){
   try{
@@ -357,8 +354,6 @@ function savePriceCache(){
 
 function fetchOne(p){
   var t = p.ticker;
-
-  // Chainlink: via CoinGecko (Bitvavo geblokkeerd server-side)
   if(t === 'LINK-EUR'){
     return fetchWorker('LINK-EUR', 'coingecko')
       .catch(function(){
@@ -368,8 +363,6 @@ function fetchOne(p){
         return v ? {price:v, change:0, currency:'EUR', isFallback:true} : null;
       });
   }
-
-  // Bitcoin: CoinGecko primair, Yahoo als backup
   if(t === 'BTC-EUR'){
     return fetchWorker('BTC-EUR', 'coingecko')
       .catch(function(){ return fetchWorker('BTCEUR=X', 'yahoo'); })
@@ -380,8 +373,6 @@ function fetchOne(p){
         return v ? {price:v, change:0, currency:'EUR', isFallback:true} : null;
       });
   }
-
-  // Alles overig: Yahoo via Worker (v8, met v7 fallback ingebouwd in Worker)
   return fetchWorker(getYahooTicker(t), getYahooType(t))
     .catch(function(){
       var c = priceCache[t];
@@ -391,10 +382,88 @@ function fetchOne(p){
     });
 }
 
-function loadPrices(){
-  document.getElementById('statusMsg').textContent = '⧗ Koersen ophalen…';
+// ─── LIVE CHART ───────────────────────────────────────────────────────
+var chartLabels = [];
+var chartValues = [];
+var valueChart  = null;
+var chartRefreshInterval = null;
+var sessionStart = null;
 
-  // Wisselkoersen ophalen via yahoo_quote (v7, betrouwbaarder voor FX)
+function initChart(){
+  sessionStart = new Date();
+  document.getElementById('chartStartTime').textContent =
+    sessionStart.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+  var ctx = document.getElementById('valueChart').getContext('2d');
+  valueChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: chartLabels,
+      datasets: [{
+        label: 'Portfolio value (EUR)',
+        data: chartValues,
+        borderColor: '#D9A93A',
+        backgroundColor: 'rgba(217,169,58,0.08)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#D9A93A',
+        fill: true,
+        tension: 0.3,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 400 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#17213A',
+          borderColor: '#2B3656',
+          borderWidth: 1,
+          titleColor: '#A4ABBA',
+          bodyColor: '#EDEBE3',
+          callbacks: {
+            label: function(ctx){
+              return ' ' + fmt(ctx.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid:  { color: 'rgba(43,54,86,0.6)' },
+          ticks: { color: '#5A6378', font: { size: 11 } }
+        },
+        y: {
+          grid:  { color: 'rgba(43,54,86,0.6)' },
+          ticks: {
+            color: '#5A6378',
+            font:  { size: 11 },
+            callback: function(v){ return '€' + (v/1000).toFixed(0) + 'k'; }
+          }
+        }
+      }
+    }
+  });
+}
+
+function addChartPoint(totalValue){
+  var now  = new Date();
+  var label = now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  chartLabels.push(label);
+  chartValues.push(Math.round(totalValue));
+  // Keep last 60 points (60 minutes)
+  if(chartLabels.length > 60){ chartLabels.shift(); chartValues.shift(); }
+  if(valueChart) valueChart.update();
+}
+
+// ─── LOAD PRICES ─────────────────────────────────────────────────────
+function loadPrices(){
+  document.getElementById('statusMsg').textContent = '⧗ Fetching prices…';
+
   var fxP = [
     fetchWorker('EURUSD=X', 'yahoo_quote').catch(function(){ return null; }),
     fetchWorker('EURGBP=X', 'yahoo_quote').catch(function(){ return null; })
@@ -420,31 +489,32 @@ function loadPrices(){
     });
     savePriceCache();
     renderTable();
-    renderSummary();
-    var ts = new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    var grand = renderSummary();
+    if(grand > 0) addChartPoint(grand);
+
+    var ts = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     if(loaded === 0 && cached === 0){
       document.getElementById('statusMsg').innerHTML =
-        '⚠️ Kon geen live koersen ophalen — indicatieve koersen getoond. '
-        + '<button class="refresh-btn" onclick="loadPrices()" style="margin-left:8px">↻ Probeer opnieuw</button>';
+        '⚠️ Could not fetch live prices — indicative prices shown. '
+        + '<button class="refresh-btn" onclick="loadPrices()" style="margin-left:8px">↻ Try again</button>';
     } else if(loaded > 0){
       document.getElementById('statusMsg').textContent =
         '✅ ' + loaded + ' live'
-        + (cached>0 ? ' · ' + cached + ' gecached' : '')
-        + (fallback>0 ? ' · ' + fallback + ' indicatief ~' : '')
-        + ' · Bijgewerkt om ' + ts;
+        + (cached>0 ? ' · ' + cached + ' cached' : '')
+        + (fallback>0 ? ' · ' + fallback + ' indicative ~' : '')
+        + ' · Updated at ' + ts;
     } else {
-      document.getElementById('statusMsg').textContent =
-        '📋 Gecachede koersen · ' + ts;
+      document.getElementById('statusMsg').textContent = '📋 Cached prices · ' + ts;
     }
     document.getElementById('lastUpdated').textContent = 'Live · ' + ts;
-  }).catch(function(e){
+  }).catch(function(){
     document.getElementById('statusMsg').innerHTML =
-      '⚠️ Fout bij ophalen. '
-      + '<button class="refresh-btn" onclick="loadPrices()" style="margin-left:8px">↻ Vernieuwen</button>';
+      '⚠️ Error fetching prices. '
+      + '<button class="refresh-btn" onclick="loadPrices()" style="margin-left:8px">↻ Retry</button>';
   });
 }
 
-// ─── TABEL RENDEREN ───────────────────────────────────────────────────
+// ─── RENDER TABLE ─────────────────────────────────────────────────────
 function renderTable(){
   var byCategory = {stocks:[], commodities:[], crypto:[]};
   positions.forEach(function(p){
@@ -453,7 +523,7 @@ function renderTable(){
     p._value    = priceEur != null ? priceEur * p.qty : 0;
     p._priceRaw = pd ? pd.price : null;
     p._priceCur = pd ? pd.currency : p.currency;
-    p._change   = pd ? pd.change : null;
+    p._change   = pd ? pd.change  : null;
     p._fallback = pd && pd.isFallback === true;
     byCategory[p.sector].push(p);
   });
@@ -462,8 +532,8 @@ function renderTable(){
 
   function row(p, maxVal){
     var priceDisp = p._priceRaw != null
-      ? p._priceCur + ' ' + p._priceRaw.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})
-        + (p._fallback ? ' <span title="Indicatieve koers" style="color:#D9A93A">~</span>' : '')
+      ? p._priceCur + ' ' + p._priceRaw.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})
+        + (p._fallback ? ' <span title="Indicative price" style="color:#D9A93A">~</span>' : '')
       : '<span class="price-loading"></span>';
     var valueDisp = p._value ? fmt(p._value) : '<span class="price-loading"></span>';
     var pct  = total ? (p._value / total * 100) : 0;
@@ -476,8 +546,8 @@ function renderTable(){
         ? '<span class="sector-commodities">Commodities</span>'
         : '<span class="sector-crypto">Crypto</span>';
     var qtyDisp = p.unit
-      ? p.qty.toLocaleString('nl-NL',{maximumFractionDigits:3})+' '+p.unit
-      : p.qty.toLocaleString('nl-NL',{maximumFractionDigits:4});
+      ? p.qty.toLocaleString('en-GB',{maximumFractionDigits:3})+' '+p.unit
+      : p.qty.toLocaleString('en-GB',{maximumFractionDigits:4});
     return '<tr>'
       +'<td><div class="td-asset">'+p.name+'</div><div class="td-ticker">'+p.ticker+'</div></td>'
       +'<td class="td-sector">'+sectorBadge+'</td>'
@@ -515,15 +585,16 @@ function renderTable(){
   document.getElementById('tableBody').innerHTML = html;
 }
 
-// ─── SUMMARY CARDS & BALK ─────────────────────────────────────────────
+// ─── RENDER SUMMARY CARDS ─────────────────────────────────────────────
 function renderSummary(){
   var totals = {stocks:0, commodities:0, crypto:0};
   positions.forEach(function(p){ if(totals[p.sector]!==undefined) totals[p.sector] += p._value||0; });
   var grand = totals.stocks + totals.commodities + totals.crypto + CASH;
 
-  document.getElementById('sumTotal').textContent  = fmt(grand);
-  document.getElementById('heroTotal').textContent = fmt(grand);
-  document.getElementById('sumDate').textContent   = new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('sumTotal').textContent       = fmt(grand);
+  document.getElementById('heroTotal').textContent      = fmt(grand);
+  document.getElementById('sumCash').textContent        = fmt(CASH);
+  document.getElementById('sumDate').textContent        = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   document.getElementById('sumStocks').textContent      = fmt(totals.stocks);
   document.getElementById('sumCommodities').textContent = fmt(totals.commodities);
   document.getElementById('sumCrypto').textContent      = fmt(totals.crypto);
@@ -542,6 +613,8 @@ function renderSummary(){
   document.getElementById('legCommodities').textContent = 'Commodities ' + pct(totals.commodities).toFixed(1)+'%';
   document.getElementById('legCrypto').textContent      = 'Crypto '      + pct(totals.crypto).toFixed(1)+'%';
   document.getElementById('legCash').textContent        = 'Cash '        + pct(CASH).toFixed(1)+'%';
+
+  return grand;
 }
 
 // ─── PASSWORD GATE ────────────────────────────────────────────────────
@@ -552,22 +625,27 @@ var PW = 'macroinvesting33';
 })();
 
 function hideLock(){
-  document.getElementById('lockOverlay').style.display='none';
-  document.getElementById('premiumBar').style.display='block';
+  document.getElementById('lockOverlay').style.display = 'none';
+  document.getElementById('premiumBar').style.display  = 'block';
+  initChart();
   loadPrices();
+  // Auto-refresh every 60 seconds
+  if(chartRefreshInterval) clearInterval(chartRefreshInterval);
+  chartRefreshInterval = setInterval(loadPrices, 60000);
 }
 
 function checkPw(){
   var val = document.getElementById('pwInput').value.trim();
-  if(val===PW){
+  if(val === PW){
     try{ localStorage.setItem('mi-premium','1'); }catch(e){}
     hideLock();
   } else {
-    document.getElementById('lockErr').textContent='Incorrect wachtwoord. Abonneer via macrogertjan.substack.com voor toegang.';
+    document.getElementById('lockErr').textContent = 'Incorrect password. Subscribe at macrogertjan.substack.com to get access.';
   }
 }
 
 function logout(){
+  if(chartRefreshInterval) clearInterval(chartRefreshInterval);
   try{ localStorage.removeItem('mi-premium'); }catch(e){}
   location.reload();
 }
