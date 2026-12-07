@@ -16,14 +16,12 @@
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6}
 
-/* Nav */
 .nav{background:#fff;border-bottom:1px solid #E0E0E0;padding:0 max(20px,env(safe-area-inset-left,0px))}
 .nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:52px;overflow-x:auto;white-space:nowrap}
 .nav-brand{font-family:'Lora',Georgia,serif;font-size:15px;font-weight:700;color:#1B4332;margin-right:12px;flex-shrink:0}
 .nav a{color:#4B4B55;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
 .nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
 
-/* Lock screen */
 .lock-overlay{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:380px;width:100%;text-align:center}
 .lock-icon{font-size:40px;margin-bottom:16px}
@@ -37,67 +35,71 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .lock-sub{margin-top:16px;font-size:12px;color:var(--fg3)}
 .lock-sub a{color:var(--accent2);text-decoration:none}
 
-/* Premium bar */
 .premium-bar{background:var(--goldlt);border-bottom:1px solid var(--gold);padding:8px max(20px,env(safe-area-inset-left,0px));display:none}
 
-/* Hero */
 .hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:32px max(20px,env(safe-area-inset-left,0px)) 28px}
 .hero-inner{max-width:1080px;margin:0 auto}
 .hero-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .hero h1{font-family:'Lora',Georgia,serif;font-size:clamp(22px,3.5vw,34px);font-weight:700;margin:0 0 6px}
-.hero-meta{font-size:13px;color:var(--fg3)}
-.hero-meta span{color:var(--fg2)}
+.hero-meta{font-size:13px;color:var(--fg3);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* Summary cards */
 .page{max-width:1080px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-left,0px)) 60px}
-.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
 .sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
 .sum-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
-.sum-value{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg)}
+.sum-value{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .sum-sub{font-size:12px;color:var(--fg3);margin-top:3px}
+.loading-shimmer{background:linear-gradient(90deg,var(--bg2) 25%,var(--bg3) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:4px;height:28px;width:80%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
-/* Allocation bars */
 .alloc-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:24px}
 .alloc-title{font-size:13px;font-weight:700;color:var(--fg2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em}
-.alloc-bar-wrap{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-bottom:14px}
-.alloc-seg{height:100%;transition:width .4s}
+.alloc-bar-wrap{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--border)}
+.alloc-seg{height:100%;transition:width .6s ease}
 .alloc-legend{display:flex;flex-wrap:wrap;gap:12px}
 .alloc-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2)}
 .alloc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 
-/* Table */
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead th{text-align:left;padding:10px 12px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg3);border-bottom:1px solid var(--border);white-space:nowrap}
+th.td-num,td.td-num{text-align:right}
 tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
-tbody tr:hover{background:var(--bg2)}
+tbody tr:hover{background:rgba(255,255,255,0.03)}
 tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
 .td-asset{font-weight:600;color:var(--fg)}
-.td-ticker{font-size:11px;color:var(--fg3);font-family:monospace}
+.td-ticker{font-size:11px;color:var(--fg3);font-family:monospace;margin-top:2px}
 .td-sector span{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
 .sector-stocks{background:rgba(116,198,157,0.12);color:#74C69D}
 .sector-commodities{background:rgba(217,169,58,0.12);color:var(--gold)}
 .sector-crypto{background:rgba(99,102,241,0.15);color:#A5B4FC}
 .sector-cash{background:rgba(90,99,120,0.2);color:var(--fg3)}
-.td-num{text-align:right;font-variant-numeric:tabular-nums}
-.td-eur{font-weight:600}
-.td-pct{color:var(--fg3)}
-.bar-cell{width:80px}
+.td-price{font-variant-numeric:tabular-nums;color:var(--fg2)}
+.td-eur{font-weight:600;font-variant-numeric:tabular-nums}
+.td-pct{color:var(--fg3);font-variant-numeric:tabular-nums}
+.td-change{}
+.change-pos{color:#22c55e}
+.change-neg{color:#ef4444}
+.change-neu{color:var(--fg3)}
+.bar-cell{width:70px}
 .mini-bar{height:5px;border-radius:3px;background:var(--border);overflow:hidden}
-.mini-fill{height:100%;border-radius:3px;background:var(--accent2)}
+.mini-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.section-head td{font-size:12px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;padding:14px 12px 6px;background:var(--bg);border-bottom:1px solid var(--border)}
+.price-loading{display:inline-block;width:50px;height:12px;border-radius:3px;background:var(--bg3);animation:shimmer 1.5s infinite;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg2) 25%,var(--bg3) 50%,var(--bg2) 75%)}
 
-.section-head{font-size:13px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.07em;padding:14px 12px 6px;background:var(--bg)}
+.status-bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--fg3);margin-bottom:16px;flex-wrap:wrap}
+.refresh-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--fg2);font-family:inherit;font-size:12px;padding:4px 10px;cursor:pointer;transition:all .15s}
+.refresh-btn:hover{border-color:var(--gold);color:var(--gold)}
 
 .disclaimer{margin-top:24px;font-size:12px;color:var(--fg3);border-top:1px solid var(--border);padding-top:16px}
 .disclaimer a{color:var(--accent2);text-decoration:none}
-
-.update-note{font-size:12px;color:var(--fg3);margin-bottom:20px}
-.update-note span{color:var(--gold)}
 </style>
 </head>
 <body>
 
-<!-- Lock overlay -->
 <div class="lock-overlay" id="lockOverlay">
   <div class="lock-box">
     <div class="lock-icon">🔒</div>
@@ -110,7 +112,6 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
   </div>
 </div>
 
-<!-- Premium bar -->
 <div class="premium-bar" id="premiumBar">
   <div style="max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--gold)">
     ⭐ Premium access — live portfolio unlocked
@@ -134,365 +135,325 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
   <div class="hero-inner">
     <div class="hero-label">Premium — Live Portfolio</div>
     <h1>Gertjan's Portfolio</h1>
-    <div class="hero-meta">Last updated: <span>30 november 2026</span> · Total value: <span style="color:var(--gold);font-weight:700">€ 41.475</span></div>
+    <div class="hero-meta">
+      <span><span class="live-dot"></span>Live koersen</span>
+      <span id="lastUpdated">Laden...</span>
+      <span>Totale waarde: <strong id="heroTotal" style="color:var(--gold)">—</strong></span>
+    </div>
   </div>
 </div>
 
 <div class="page">
 
-  <div class="update-note">⚡ Prices shown are as of last update. Live market data via TradingView. Portfolio positions updated manually after each transaction. <span>Last update: 30-11-2026</span></div>
+  <div class="status-bar">
+    <span id="statusMsg">⏳ Koersen ophalen...</span>
+    <button class="refresh-btn" onclick="loadPrices()">↻ Vernieuwen</button>
+  </div>
 
-  <!-- Summary cards -->
   <div class="summary-grid">
     <div class="sum-card">
       <div class="sum-label">Total value</div>
-      <div class="sum-value">€ 41.475</div>
-      <div class="sum-sub">30 november 2026</div>
+      <div class="sum-value" id="sumTotal">—</div>
+      <div class="sum-sub" id="sumDate">laden...</div>
     </div>
     <div class="sum-card">
       <div class="sum-label">Stocks</div>
-      <div class="sum-value" style="color:#74C69D">€ 20.088</div>
-      <div class="sum-sub">48,4% of portfolio</div>
+      <div class="sum-value" style="color:#74C69D" id="sumStocks">—</div>
+      <div class="sum-sub" id="sumStocksPct">—</div>
     </div>
     <div class="sum-card">
       <div class="sum-label">Commodities</div>
-      <div class="sum-value" style="color:var(--gold)">€ 12.581</div>
-      <div class="sum-sub">30,3% of portfolio</div>
+      <div class="sum-value" style="color:var(--gold)" id="sumCommodities">—</div>
+      <div class="sum-sub" id="sumCommoditiesPct">—</div>
     </div>
     <div class="sum-card">
       <div class="sum-label">Crypto</div>
-      <div class="sum-value" style="color:#A5B4FC">€ 4.296</div>
-      <div class="sum-sub">10,4% of portfolio</div>
+      <div class="sum-value" style="color:#A5B4FC" id="sumCrypto">—</div>
+      <div class="sum-sub" id="sumCryptoPct">—</div>
     </div>
     <div class="sum-card">
       <div class="sum-label">Cash</div>
       <div class="sum-value" style="color:var(--fg2)">€ 4.626</div>
-      <div class="sum-sub">11,2% of portfolio</div>
+      <div class="sum-sub">handmatig bijgehouden</div>
     </div>
   </div>
 
-  <!-- Allocation bar -->
   <div class="alloc-section">
-    <div class="alloc-title">Allocation</div>
-    <div class="alloc-bar-wrap">
-      <div class="alloc-seg" style="width:48.4%;background:#74C69D"></div>
-      <div class="alloc-seg" style="width:30.3%;background:#D9A93A"></div>
-      <div class="alloc-seg" style="width:10.4%;background:#818CF8"></div>
-      <div class="alloc-seg" style="width:11.2%;background:#3D4A66"></div>
+    <div class="alloc-title">Allocatie</div>
+    <div class="alloc-bar-wrap" id="allocBar">
+      <div class="alloc-seg" id="allocStocks" style="width:0%;background:#74C69D"></div>
+      <div class="alloc-seg" id="allocCommodities" style="width:0%;background:#D9A93A"></div>
+      <div class="alloc-seg" id="allocCrypto" style="width:0%;background:#818CF8"></div>
+      <div class="alloc-seg" id="allocCash" style="width:0%;background:#3D4A66"></div>
     </div>
     <div class="alloc-legend">
-      <div class="alloc-item"><div class="alloc-dot" style="background:#74C69D"></div>Stocks 48.4%</div>
-      <div class="alloc-item"><div class="alloc-dot" style="background:#D9A93A"></div>Commodities 30.3%</div>
-      <div class="alloc-item"><div class="alloc-dot" style="background:#818CF8"></div>Crypto 10.4%</div>
-      <div class="alloc-item"><div class="alloc-dot" style="background:#3D4A66"></div>Cash 11.2%</div>
+      <div class="alloc-item"><div class="alloc-dot" style="background:#74C69D"></div><span id="legStocks">Stocks —</span></div>
+      <div class="alloc-item"><div class="alloc-dot" style="background:#D9A93A"></div><span id="legCommodities">Commodities —</span></div>
+      <div class="alloc-item"><div class="alloc-dot" style="background:#818CF8"></div><span id="legCrypto">Crypto —</span></div>
+      <div class="alloc-item"><div class="alloc-dot" style="background:#3D4A66"></div><span id="legCash">Cash —</span></div>
     </div>
   </div>
 
-  <!-- Positions table -->
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Asset</th>
-          <th>Ticker</th>
           <th>Sector</th>
           <th class="td-num">Aantal</th>
+          <th class="td-num">Koers</th>
+          <th class="td-num">Dag %</th>
           <th class="td-num">Waarde (EUR)</th>
           <th class="td-num">% Portfolio</th>
           <th class="bar-cell"></th>
         </tr>
       </thead>
-      <tbody>
-
-        <!-- STOCKS -->
-        <tr><td colspan="7" class="section-head">📈 Stocks</td></tr>
-        <tr>
-          <td class="td-asset">Realty Income</td>
-          <td class="td-ticker">O</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">40</td>
-          <td class="td-num td-eur">€ 2.191</td>
-          <td class="td-num td-pct">5,3%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:53%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Novo Nordisk</td>
-          <td class="td-ticker">NVO</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">48</td>
-          <td class="td-num td-eur">€ 1.815</td>
-          <td class="td-num td-pct">4,4%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:44%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Kinsale Capital</td>
-          <td class="td-ticker">KNSL</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">4</td>
-          <td class="td-num td-eur">€ 1.504</td>
-          <td class="td-num td-pct">3,6%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:36%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Ferrari</td>
-          <td class="td-ticker">RACE</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">4</td>
-          <td class="td-num td-eur">€ 1.479</td>
-          <td class="td-num td-pct">3,6%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:36%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">S&P Global</td>
-          <td class="td-ticker">SPGI</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">3</td>
-          <td class="td-num td-eur">€ 1.273</td>
-          <td class="td-num td-pct">3,1%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:31%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Hermès International</td>
-          <td class="td-ticker">RMS</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">1</td>
-          <td class="td-num td-eur">€ 1.269</td>
-          <td class="td-num td-pct">3,1%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:31%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Booking Holdings</td>
-          <td class="td-ticker">BKNG</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">9</td>
-          <td class="td-num td-eur">€ 1.240</td>
-          <td class="td-num td-pct">3,0%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:30%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">ASML</td>
-          <td class="td-ticker">ASML</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">1</td>
-          <td class="td-num td-eur">€ 1.222</td>
-          <td class="td-num td-pct">2,9%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:29%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Intuitive Surgical</td>
-          <td class="td-ticker">ISRG</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">3</td>
-          <td class="td-num td-eur">€ 1.182</td>
-          <td class="td-num td-pct">2,9%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:29%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Netflix</td>
-          <td class="td-ticker">NFLIX</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">20</td>
-          <td class="td-num td-eur">€ 1.132</td>
-          <td class="td-num td-pct">2,7%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:27%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Vici Properties</td>
-          <td class="td-ticker">VICI</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">50</td>
-          <td class="td-num td-eur">€ 1.130</td>
-          <td class="td-num td-pct">2,7%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:27%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Chapters Group</td>
-          <td class="td-ticker">MCE</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">25</td>
-          <td class="td-num td-eur">€ 1.100</td>
-          <td class="td-num td-pct">2,7%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:27%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Alphabet</td>
-          <td class="td-ticker">GOOGL</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">4</td>
-          <td class="td-num td-eur">€ 1.085</td>
-          <td class="td-num td-pct">2,6%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:26%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Rollins</td>
-          <td class="td-ticker">ROL</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">3</td>
-          <td class="td-num td-eur">€ 1.033</td>
-          <td class="td-num td-pct">2,5%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:25%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Microsoft</td>
-          <td class="td-ticker">MSFT</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">2</td>
-          <td class="td-num td-eur">€ 895</td>
-          <td class="td-num td-pct">2,2%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:22%"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Medpace</td>
-          <td class="td-ticker">MEDP</td>
-          <td class="td-sector"><span class="sector-stocks">Stocks</span></td>
-          <td class="td-num">1</td>
-          <td class="td-num td-eur">€ 552</td>
-          <td class="td-num td-pct">1,3%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:13%"></div></div></td>
-        </tr>
-
-        <!-- COMMODITIES -->
-        <tr><td colspan="7" class="section-head">🥇 Commodities</td></tr>
-        <tr>
-          <td class="td-asset">Physical Silver</td>
-          <td class="td-ticker">XAGEUR</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">136,65 kg</td>
-          <td class="td-num td-eur">€ 5.394</td>
-          <td class="td-num td-pct">13,0%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:100%;background:var(--gold)"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Physical Gold</td>
-          <td class="td-ticker">XAUEUR</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">0,902 oz</td>
-          <td class="td-num td-eur">€ 3.000</td>
-          <td class="td-num td-pct">7,2%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:72%;background:var(--gold)"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Global X Silver Miners</td>
-          <td class="td-ticker">SLVR</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">40</td>
-          <td class="td-num td-eur">€ 1.192</td>
-          <td class="td-num td-pct">2,9%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:29%;background:var(--gold)"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Global X Copper Miners</td>
-          <td class="td-ticker">COPX</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">22</td>
-          <td class="td-num td-eur">€ 984</td>
-          <td class="td-num td-pct">2,4%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:24%;background:var(--gold)"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Wisdomtree Corn 2x</td>
-          <td class="td-ticker">4RT4</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">1.000</td>
-          <td class="td-num td-eur">€ 785</td>
-          <td class="td-num td-pct">1,9%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:19%;background:var(--gold)"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Petroleo Brasileiro</td>
-          <td class="td-ticker">PBR</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">40</td>
-          <td class="td-num td-eur">€ 616</td>
-          <td class="td-num td-pct">1,5%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:15%;background:var(--gold)"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Wisdomtree 2x Palladium</td>
-          <td class="td-ticker">2PAL</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">100</td>
-          <td class="td-num td-eur">€ 322</td>
-          <td class="td-num td-pct">0,8%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:8%;background:var(--gold)"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Wisdomtree 2x Silver</td>
-          <td class="td-ticker">0FHY</td>
-          <td class="td-sector"><span class="sector-commodities">Commodities</span></td>
-          <td class="td-num">30</td>
-          <td class="td-num td-eur">€ 158</td>
-          <td class="td-num td-pct">0,4%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:4%;background:var(--gold)"></div></div></td>
-        </tr>
-
-        <!-- CRYPTO -->
-        <tr><td colspan="7" class="section-head">₿ Crypto</td></tr>
-        <tr>
-          <td class="td-asset">Bitcoin</td>
-          <td class="td-ticker">BTCEUR</td>
-          <td class="td-sector"><span class="sector-crypto">Crypto</span></td>
-          <td class="td-num">0,06501 BTC</td>
-          <td class="td-num td-eur">€ 3.551</td>
-          <td class="td-num td-pct">8,6%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:86%;background:#818CF8"></div></div></td>
-        </tr>
-        <tr>
-          <td class="td-asset">Chainlink</td>
-          <td class="td-ticker">LINK</td>
-          <td class="td-sector"><span class="sector-crypto">Crypto</span></td>
-          <td class="td-num">88,08</td>
-          <td class="td-num td-eur">€ 745</td>
-          <td class="td-num td-pct">1,8%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:18%;background:#818CF8"></div></div></td>
-        </tr>
-
-        <!-- CASH -->
-        <tr><td colspan="7" class="section-head">💶 Cash</td></tr>
-        <tr>
-          <td class="td-asset">Cash (DeGiro)</td>
-          <td class="td-ticker">—</td>
-          <td class="td-sector"><span class="sector-cash">Cash</span></td>
-          <td class="td-num">—</td>
-          <td class="td-num td-eur">€ 4.626</td>
-          <td class="td-num td-pct">11,2%</td>
-          <td><div class="mini-bar"><div class="mini-fill" style="width:100%;background:#3D4A66"></div></div></td>
-        </tr>
-
+      <tbody id="tableBody">
+        <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--fg3)">⏳ Koersen worden opgehaald...</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="disclaimer">
-    This portfolio is shared for educational and transparency purposes only. Nothing here is investment advice. I invest my own money based on my own research and risk tolerance. Always do your own due diligence. · <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">macrogertjan.substack.com</a>
+    Dit portfolio wordt gedeeld voor educatieve doeleinden en transparantie. Niets hier is beleggingsadvies. Ik beleg mijn eigen geld op basis van mijn eigen onderzoek en risicotolerantie. Doe altijd je eigen onderzoek. · <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">macrogertjan.substack.com</a>
   </div>
-
 </div>
 
 <script>
+// ─── PORTFOLIO POSITIES ───────────────────────────────────────────────
+// Pas alleen "qty" aan na een aankoop of verkoop
+var CASH = 4626;
+var EUR_USD = 1.05; // fallback wisselkoers; wordt live opgehaald
+
+var positions = [
+  // STOCKS (ticker = Yahoo Finance symbool)
+  {name:'Realty Income',       ticker:'O',      qty:40,    sector:'stocks',      currency:'USD'},
+  {name:'Novo Nordisk',        ticker:'NVO',    qty:48,    sector:'stocks',      currency:'USD'},
+  {name:'Kinsale Capital',     ticker:'KNSL',   qty:4,     sector:'stocks',      currency:'USD'},
+  {name:'Ferrari',             ticker:'RACE',   qty:4,     sector:'stocks',      currency:'USD'},
+  {name:'S&P Global',          ticker:'SPGI',   qty:3,     sector:'stocks',      currency:'USD'},
+  {name:'Hermès Intl',         ticker:'RMS.PA', qty:1,     sector:'stocks',      currency:'EUR'},
+  {name:'Booking Holdings',    ticker:'BKNG',   qty:9,     sector:'stocks',      currency:'USD'},
+  {name:'ASML',                ticker:'ASML.AS',qty:1,     sector:'stocks',      currency:'EUR'},
+  {name:'Intuitive Surgical',  ticker:'ISRG',   qty:3,     sector:'stocks',      currency:'USD'},
+  {name:'Netflix',             ticker:'NFLX',   qty:20,    sector:'stocks',      currency:'USD'},
+  {name:'Vici Properties',     ticker:'VICI',   qty:50,    sector:'stocks',      currency:'USD'},
+  {name:'Chapters Group',      ticker:'MCE.DE', qty:25,    sector:'stocks',      currency:'EUR'},
+  {name:'Alphabet',            ticker:'GOOGL',  qty:4,     sector:'stocks',      currency:'USD'},
+  {name:'Rollins',             ticker:'ROL',    qty:3,     sector:'stocks',      currency:'USD'},
+  {name:'Microsoft',           ticker:'MSFT',   qty:2,     sector:'stocks',      currency:'USD'},
+  {name:'Medpace',             ticker:'MEDP',   qty:1,     sector:'stocks',      currency:'USD'},
+  // COMMODITIES
+  {name:'Physical Silver',     ticker:'XAG=X',  qty:4.394, sector:'commodities', currency:'USD', unit:'troy oz', note:'136,65 g ÷ 31.1'},
+  {name:'Physical Gold',       ticker:'XAU=X',  qty:0.902, sector:'commodities', currency:'USD', unit:'troy oz'},
+  {name:'Silver Miners (SLVR)',ticker:'SLVR',   qty:40,    sector:'commodities', currency:'USD'},
+  {name:'Copper Miners (COPX)',ticker:'COPX',   qty:22,    sector:'commodities', currency:'USD'},
+  {name:'Corn 2x (4RT4)',      ticker:'4RT4.L', qty:1000,  sector:'commodities', currency:'GBP'},
+  {name:'Petroleo Brasileiro', ticker:'PBR',    qty:40,    sector:'commodities', currency:'USD'},
+  {name:'Palladium 2x (2PAL)', ticker:'2PAL.L', qty:100,   sector:'commodities', currency:'GBP'},
+  {name:'Silver 2x (0FHY)',    ticker:'0FHY.L', qty:30,    sector:'commodities', currency:'GBP'},
+  // CRYPTO
+  {name:'Bitcoin',             ticker:'BTC-EUR',qty:0.06501,sector:'crypto',     currency:'EUR'},
+  {name:'Chainlink',           ticker:'LINK-EUR',qty:88.08, sector:'crypto',     currency:'EUR'},
+];
+
+// ─── PRIJZEN OPHALEN ──────────────────────────────────────────────────
+var prices = {}; // ticker -> {price, change, currency}
+var eurUsd = EUR_USD;
+var eurGbp = 0.84; // fallback
+
+function fmt(n){ return '€ ' + n.toLocaleString('nl-NL',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function fmtP(n){ return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+
+function toEur(price, cur){
+  if(cur==='EUR') return price;
+  if(cur==='USD') return price / eurUsd;
+  if(cur==='GBP') return price / eurGbp * (1/eurUsd) * eurUsd / (eurGbp); // GBP→EUR
+  return price;
+}
+function toEurDirect(price, cur){
+  if(cur==='EUR') return price;
+  if(cur==='USD') return price / eurUsd;
+  if(cur==='GBP') return price / eurGbp;
+  return price;
+}
+
+// Yahoo Finance via allorigins proxy
+function fetchYahoo(ticker){
+  var url = 'https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ticker)+'?interval=1d&range=1d';
+  var proxy = 'https://api.allorigins.win/get?url='+encodeURIComponent(url);
+  return fetch(proxy)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var raw = JSON.parse(data.contents);
+      var meta = raw.chart.result[0].meta;
+      var price = meta.regularMarketPrice;
+      var prev  = meta.chartPreviousClose || meta.previousClose || price;
+      var chg   = prev ? ((price - prev) / prev * 100) : 0;
+      var cur   = (meta.currency || 'USD').toUpperCase();
+      return {price: price, change: chg, currency: cur};
+    });
+}
+
+function loadPrices(){
+  document.getElementById('statusMsg').textContent = '⏳ Koersen ophalen...';
+
+  // Haal EUR/USD en EUR/GBP op voor wisselkoersomrekening
+  var fxTickers = ['EURUSD=X','EURGBP=X'];
+  var stockFetches = positions.map(function(p){ return fetchYahoo(p.ticker).catch(function(){ return null; }); });
+  var fxFetches    = fxTickers.map(function(t){ return fetchYahoo(t).catch(function(){ return null; }); });
+
+  Promise.all(fxFetches).then(function(fxResults){
+    if(fxResults[0]) eurUsd = fxResults[0].price;
+    if(fxResults[1]) eurGbp = fxResults[1].price;
+
+    return Promise.all(stockFetches);
+  }).then(function(results){
+    var loaded = 0;
+    results.forEach(function(res, i){
+      if(res){
+        prices[positions[i].ticker] = res;
+        loaded++;
+      }
+    });
+
+    renderTable();
+    renderSummary();
+    var now = new Date();
+    var ts = now.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('statusMsg').textContent = '✅ Bijgewerkt om ' + ts + ' (' + loaded + '/' + positions.length + ' koersen geladen)';
+    document.getElementById('lastUpdated').textContent = 'Live · ' + ts;
+  }).catch(function(e){
+    document.getElementById('statusMsg').textContent = '⚠️ Fout bij ophalen koersen. Probeer te vernieuwen.';
+  });
+}
+
+function renderTable(){
+  var sectors = {stocks:[],commodities:[],crypto:[]};
+  positions.forEach(function(p){
+    var pd = prices[p.ticker];
+    var priceEur = pd ? toEurDirect(pd.price, pd.currency) : null;
+    var value    = priceEur != null ? priceEur * p.qty : null;
+    p._value = value || 0;
+    p._priceEur = priceEur;
+    p._change = pd ? pd.change : null;
+    p._priceRaw = pd ? pd.price : null;
+    p._priceCur = pd ? pd.currency : p.currency;
+    sectors[p.sector].push(p);
+  });
+
+  // Totaal voor %-berekening
+  var total = positions.reduce(function(s,p){ return s + p._value; },0) + CASH;
+
+  var html = '';
+
+  // Helper voor rij
+  function row(p, maxVal){
+    var priceStr = p._priceRaw != null
+      ? p._priceCur + ' ' + p._priceRaw.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})
+      : '<span class="price-loading"></span>';
+    var valueStr = p._value ? fmt(p._value) : '<span class="price-loading"></span>';
+    var pct = total ? (p._value / total * 100) : 0;
+    var pctStr = pct ? pct.toFixed(1)+'%' : '—';
+    var barW = maxVal ? Math.round(p._value / maxVal * 100) : 0;
+    var barColor = p.sector==='stocks'?'#74C69D': p.sector==='commodities'?'#D9A93A':'#818CF8';
+    var chgClass = p._change==null?'change-neu': p._change>0?'change-pos': p._change<0?'change-neg':'change-neu';
+    var chgStr = p._change!=null ? fmtP(p._change) : '—';
+    var sectorLabel = p.sector==='stocks'?'<span class="sector-stocks">Stocks</span>':
+                      p.sector==='commodities'?'<span class="sector-commodities">Commodities</span>':
+                      '<span class="sector-crypto">Crypto</span>';
+    var qtyStr = p.unit ? p.qty.toLocaleString('nl-NL',{maximumFractionDigits:3})+' '+p.unit : p.qty.toLocaleString('nl-NL',{maximumFractionDigits:4});
+    return '<tr>'
+      +'<td><div class="td-asset">'+p.name+'</div><div class="td-ticker">'+p.ticker+'</div></td>'
+      +'<td class="td-sector">'+sectorLabel+'</td>'
+      +'<td class="td-num">'+qtyStr+'</td>'
+      +'<td class="td-num td-price">'+priceStr+'</td>'
+      +'<td class="td-num td-change"><span class="'+chgClass+'">'+chgStr+'</span></td>'
+      +'<td class="td-num td-eur">'+valueStr+'</td>'
+      +'<td class="td-num td-pct">'+pctStr+'</td>'
+      +'<td class="bar-cell"><div class="mini-bar"><div class="mini-fill" style="width:'+barW+'%;background:'+barColor+'"></div></div></td>'
+      +'</tr>';
+  }
+
+  ['stocks','commodities','crypto'].forEach(function(sec){
+    var list = sectors[sec];
+    if(!list.length) return;
+    var label = sec==='stocks'?'📈 Stocks': sec==='commodities'?'🥇 Commodities':'₿ Crypto';
+    var maxVal = Math.max.apply(null, list.map(function(p){ return p._value||0; }));
+    html += '<tr class="section-head"><td colspan="8">'+label+'</td></tr>';
+    list.sort(function(a,b){ return b._value - a._value; }).forEach(function(p){ html += row(p, maxVal); });
+  });
+
+  // Cash row
+  var cashPct = total ? (CASH/total*100).toFixed(1) : '—';
+  html += '<tr class="section-head"><td colspan="8">💶 Cash</td></tr>';
+  html += '<tr>'
+    +'<td><div class="td-asset">Cash (DeGiro)</div></td>'
+    +'<td class="td-sector"><span class="sector-cash">Cash</span></td>'
+    +'<td class="td-num">—</td><td class="td-num">—</td><td class="td-num">—</td>'
+    +'<td class="td-num td-eur">'+fmt(CASH)+'</td>'
+    +'<td class="td-num td-pct">'+cashPct+'%</td>'
+    +'<td class="bar-cell"><div class="mini-bar"><div class="mini-fill" style="width:100%;background:#3D4A66"></div></div></td>'
+    +'</tr>';
+
+  document.getElementById('tableBody').innerHTML = html;
+}
+
+function renderSummary(){
+  var totals = {stocks:0, commodities:0, crypto:0};
+  positions.forEach(function(p){ if(totals[p.sector]!==undefined) totals[p.sector] += p._value||0; });
+  var grandTotal = totals.stocks + totals.commodities + totals.crypto + CASH;
+
+  document.getElementById('sumTotal').textContent = fmt(grandTotal);
+  document.getElementById('heroTotal').textContent = fmt(grandTotal);
+  document.getElementById('sumDate').textContent = new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+
+  ['stocks','commodities','crypto'].forEach(function(sec){
+    var pct = grandTotal ? (totals[sec]/grandTotal*100) : 0;
+    var el = document.getElementById('sum'+sec.charAt(0).toUpperCase()+sec.slice(1));
+    if(el) el.textContent = fmt(totals[sec]);
+    var pelEl = document.getElementById('sum'+sec.charAt(0).toUpperCase()+sec.slice(1)+'Pct');
+    if(pelEl) pelEl.textContent = pct.toFixed(1)+'% of portfolio';
+  });
+
+  var cashPct = grandTotal ? (CASH/grandTotal*100) : 0;
+  var stocksPct = grandTotal ? (totals.stocks/grandTotal*100) : 0;
+  var commPct   = grandTotal ? (totals.commodities/grandTotal*100) : 0;
+  var cryptoPct = grandTotal ? (totals.crypto/grandTotal*100) : 0;
+
+  document.getElementById('allocStocks').style.width      = stocksPct+'%';
+  document.getElementById('allocCommodities').style.width = commPct+'%';
+  document.getElementById('allocCrypto').style.width      = cryptoPct+'%';
+  document.getElementById('allocCash').style.width        = cashPct+'%';
+
+  document.getElementById('legStocks').textContent      = 'Stocks '+stocksPct.toFixed(1)+'%';
+  document.getElementById('legCommodities').textContent = 'Commodities '+commPct.toFixed(1)+'%';
+  document.getElementById('legCrypto').textContent      = 'Crypto '+cryptoPct.toFixed(1)+'%';
+  document.getElementById('legCash').textContent        = 'Cash '+cashPct.toFixed(1)+'%';
+}
+
+// ─── PASSWORD GATE ────────────────────────────────────────────────────
 var PW = 'macroinvesting33';
 var isPremium = false;
 
 (function(){
-  try {
-    if(localStorage.getItem('mi-premium') === '1'){ isPremium = true; hideLock(false); }
-  } catch(e){}
+  try{ if(localStorage.getItem('mi-premium')==='1'){ isPremium=true; hideLock(); } }catch(e){}
 })();
 
-function hideLock(animate){
-  document.getElementById('lockOverlay').style.display = 'none';
-  document.getElementById('premiumBar').style.display = 'block';
+function hideLock(){
+  document.getElementById('lockOverlay').style.display='none';
+  document.getElementById('premiumBar').style.display='block';
+  loadPrices();
 }
 
 function checkPw(){
   var val = document.getElementById('pwInput').value.trim();
-  var err = document.getElementById('lockErr');
-  if(val === PW){
-    isPremium = true;
+  if(val===PW){
+    isPremium=true;
     try{ localStorage.setItem('mi-premium','1'); }catch(e){}
-    hideLock(true);
+    hideLock();
   } else {
-    err.textContent = 'Incorrect password. Subscribe at macrogertjan.substack.com to get access.';
+    document.getElementById('lockErr').textContent='Incorrect wachtwoord. Abonneer via macrogertjan.substack.com voor toegang.';
   }
 }
 
@@ -501,9 +462,7 @@ function logout(){
   location.reload();
 }
 
-document.getElementById('pwInput').addEventListener('keydown', function(e){
-  if(e.key === 'Enter') checkPw();
-});
+document.getElementById('pwInput').addEventListener('keydown',function(e){ if(e.key==='Enter') checkPw(); });
 </script>
 </body>
 </html>
