@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Investment Tracker — Macro Investing Gertjan</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
   --bg:#0F1626;--bg2:#17213A;--bg3:#1A2744;--fg:#EDEBE3;--fg2:#A4ABBA;--fg3:#5A6378;
@@ -201,6 +202,18 @@ tbody td:not(:first-child){text-align:right}
     </div>
   </div>
 
+  <!-- ALLOCATION CHART -->
+  <div style="display:grid;grid-template-columns:220px 1fr;gap:16px;margin-bottom:24px;align-items:center;" id="allocSection">
+    <div style="position:relative;width:200px;height:200px;margin:0 auto;">
+      <canvas id="allocChart" width="200" height="200"></canvas>
+      <div id="allocCenter" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg3);">Total</div>
+        <div id="allocTotal" style="font-size:17px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;">€0</div>
+      </div>
+    </div>
+    <div id="allocLegend" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+
   <!-- FILTER + ADD -->
   <div class="filter-row">
     <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
@@ -383,6 +396,56 @@ function render(){
   pctEl.textContent = fmtPct(totalPct);
   pctEl.className = 'sum-sub ' + (totalPct>=0?'pos':'neg');
   document.getElementById('posCount').textContent = all.length;
+  renderAlloc(all);
+}
+
+function renderAlloc(all){
+  const types = ['stocks','crypto','commodities'];
+  const labels = ['Stocks','Crypto','Commodities'];
+  const colors = ['#74B4E8','#A47BE8','#E8A47B'];
+  const values = types.map(t => all.filter(p=>p.type===t).reduce((s,p)=>s+p.shares*p.current,0));
+  const total = values.reduce((a,b)=>a+b,0);
+
+  document.getElementById('allocTotal').textContent = fmt(total);
+
+  // legend
+  const legend = document.getElementById('allocLegend');
+  legend.innerHTML = types.map((t,i)=>{
+    const pct = total>0 ? (values[i]/total*100).toFixed(1) : '0.0';
+    const val = fmt(values[i]);
+    return `<div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:12px;height:12px;border-radius:3px;background:${colors[i]};flex-shrink:0;"></div>
+      <div style="flex:1;font-size:13px;color:var(--fg2);">${labels[i]}</div>
+      <div style="font-size:13px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;">${val}</div>
+      <div style="font-size:12px;color:var(--fg3);min-width:38px;text-align:right;">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  // chart
+  const ctx = document.getElementById('allocChart').getContext('2d');
+  if(window._allocChart) window._allocChart.destroy();
+  window._allocChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets:[{
+        data: total>0 ? values : [1,1,1],
+        backgroundColor: total>0 ? colors : ['#2B3656','#2B3656','#2B3656'],
+        borderColor: '#0F1626',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options:{
+      cutout:'72%',
+      plugins:{ legend:{display:false}, tooltip:{
+        callbacks:{
+          label: ctx => ' ' + fmt(ctx.raw) + ' (' + (total>0?(ctx.raw/total*100).toFixed(1):0) + '%)'
+        }
+      }},
+      animation:{ duration:400 }
+    }
+  });
 }
 
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
