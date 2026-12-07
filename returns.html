@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returns — Macro Investing Gertjan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0F1626;--bg2:#17213A;--bg3:#1A2744;--fg:#EDEBE3;--fg2:#A4ABBA;--fg3:#5A6378;
+  --accent:#1B4332;--accent2:#74C69D;--accentlt:#1C2E22;
+  --gold:#D9A93A;--goldlt:#2A2010;
+  --red:#ef4444;--redlt:#2a1010;
+  --border:#2B3656;--font:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6}
+
+.nav{background:#fff;border-bottom:1px solid #E0E0E0;padding:0 max(20px,env(safe-area-inset-left,0px))}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:52px;overflow-x:auto;white-space:nowrap}
+.nav-brand{font-family:'Lora',Georgia,serif;font-size:15px;font-weight:700;color:#1B4332;margin-right:12px;flex-shrink:0}
+.nav a{color:#4B4B55;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
+.nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
+
+.lock-overlay{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:380px;width:100%;text-align:center}
+.lock-icon{font-size:40px;margin-bottom:16px}
+.lock-box h2{font-family:'Lora',Georgia,serif;font-size:22px;margin:0 0 8px}
+.lock-box p{font-size:14px;color:var(--fg2);margin:0 0 20px}
+.lock-input{width:100%;padding:11px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--fg);font-family:inherit;font-size:15px;outline:none;margin-bottom:10px}
+.lock-input:focus{border-color:var(--gold)}
+.lock-btn{width:100%;padding:12px;background:var(--gold);border:none;border-radius:8px;color:#0A0800;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.lock-btn:hover{opacity:.88}
+.lock-err{color:#ff6b6b;font-size:13px;margin-top:8px;min-height:18px}
+.lock-sub{margin-top:16px;font-size:12px;color:var(--fg3)}
+.lock-sub a{color:var(--accent2);text-decoration:none}
+
+.premium-bar{background:var(--goldlt);border-bottom:1px solid var(--gold);padding:8px max(20px,env(safe-area-inset-left,0px));display:none}
+.premium-bar-inner{max-width:1080px;margin:0 auto;font-size:12px;color:var(--gold);display:flex;align-items:center;gap:8px}
+
+.hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:32px max(20px,env(safe-area-inset-left,0px)) 28px}
+.hero-inner{max-width:1080px;margin:0 auto}
+.hero-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.hero h1{font-family:'Lora',Georgia,serif;font-size:clamp(22px,3.5vw,34px);font-weight:700;margin:0 0 6px}
+.hero-meta{font-size:13px;color:var(--fg3);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.page{max-width:1080px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-left,0px)) 60px}
+
+/* Summary cards */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:28px}
+.sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.sum-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
+.sum-value{font-size:22px;font-weight:700;color:var(--fg)}
+.sum-sub{font-size:12px;color:var(--fg3);margin-top:3px}
+.pos{color:var(--accent2)}
+.neg{color:var(--red)}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:720px}
+thead th{background:var(--bg3);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg3);white-space:nowrap}
+thead th.r{text-align:right}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
+tbody td.r{text-align:right;font-variant-numeric:tabular-nums}
+.name-cell{font-weight:600;color:var(--fg)}
+.sub-cell{font-size:11px;color:var(--fg3);margin-top:1px}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-stocks{background:#1a2e4a;color:#60a5fa}
+.badge-commodities{background:#2a1f0a;color:#fb923c}
+.badge-crypto{background:#1a1a3a;color:#a78bfa}
+.pct-pos{color:var(--accent2);font-weight:700}
+.pct-neg{color:var(--red);font-weight:700}
+.pct-neu{color:var(--fg3)}
+.bar-wrap{width:80px;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar-fill{height:100%;border-radius:3px}
+.loading-row td{color:var(--fg3);font-style:italic;text-align:center;padding:24px}
+
+/* Sort buttons */
+thead th[data-sort]{cursor:pointer;user-select:none}
+thead th[data-sort]:hover{color:var(--fg2)}
+.sort-icon{margin-left:4px;opacity:.5}
+
+/* Status */
+#statusMsg{font-size:12px;color:var(--fg3);margin-bottom:16px;min-height:18px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">Macro Investing</span>
+    <a href="portfolio.html">📊 Portfolio</a>
+    <a href="returns.html" class="active">📈 Returns</a>
+  </div>
+</nav>
+
+<!-- Lock screen -->
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <h2>Premium Content</h2>
+    <p>This page is exclusively for premium subscribers of Macro Investing — Gertjan.</p>
+    <input class="lock-input" type="password" id="pwInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="lock-btn" onclick="checkPw()">Unlock</button>
+    <div class="lock-err" id="lockErr"></div>
+    <div class="lock-sub">Not a subscriber yet? <a href="https://macrogertjan.substack.com" target="_blank">Subscribe here</a></div>
+  </div>
+</div>
+
+<div class="premium-bar" id="premiumBar">
+  <div class="premium-bar-inner">⭐ Premium · <span id="lastUpdate">Loading live prices…</span> <button onclick="logout()" style="margin-left:auto;background:none;border:1px solid var(--gold);color:var(--gold);padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer">Logout</button></div>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Premium · Returns</div>
+    <h1>Return per Position</h1>
+    <div class="hero-meta">
+      <span><span class="live-dot"></span>Live prices via market data</span>
+      <span>Based on DeGiro transaction history</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-label">Total invested</div>
+      <div class="sum-value" id="sumInvested">—</div>
+      <div class="sum-sub">Cost basis open positions</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Current value</div>
+      <div class="sum-value" id="sumValue">—</div>
+      <div class="sum-sub">Live prices</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Unrealised P&L</div>
+      <div class="sum-value" id="sumPnl">—</div>
+      <div class="sum-sub" id="sumPnlPct">—</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Realised P&L</div>
+      <div class="sum-value" id="sumRealised">—</div>
+      <div class="sum-sub">Closed positions</div>
+    </div>
+  </div>
+
+  <div id="statusMsg">Loading prices…</div>
+
+  <div class="table-wrap">
+    <table id="returnsTable">
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th class="r" data-sort="cost">Invested</th>
+          <th class="r" data-sort="value">Value</th>
+          <th class="r" data-sort="pnl">P&L (€)</th>
+          <th class="r" data-sort="pct">Return %</th>
+          <th class="r" data-sort="qty">Qty</th>
+          <th class="r">Avg buy</th>
+          <th class="r">Live price</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr class="loading-row"><td colspan="8">Loading transaction data…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+var WORKER = 'https://financeproxy.macro-investing-gertjan.workers.dev';
+var PASSWORD = 'macroinvesting33';
+
+// ── Position data from DeGiro CSV (cost in EUR, avg buy price in local currency) ──
+var POSITIONS_DATA = [
+  {name:'Realty Income',       ticker:'O',        qty:40,    costEur:2168,  avgBuy:54.21,  sector:'stocks',      currency:'USD'},
+  {name:'Novo Nordisk',        ticker:'NVO',       qty:48,    costEur:2018,  avgBuy:42.04,  sector:'stocks',      currency:'USD'},
+  {name:'Kinsale Capital',     ticker:'KNSL',      qty:4,     costEur:1294,  avgBuy:323.61, sector:'stocks',      currency:'USD'},
+  {name:'Ferrari',             ticker:'RACE',      qty:4,     costEur:1294,  avgBuy:323.55, sector:'stocks',      currency:'USD'},
+  {name:'S&P Global',          ticker:'SPGI',      qty:3,     costEur:1077,  avgBuy:358.88, sector:'stocks',      currency:'USD'},
+  {name:'Hermès Intl',         ticker:'RMS.PA',    qty:1,     costEur:1296,  avgBuy:1291.00,sector:'stocks',      currency:'EUR'},
+  {name:'Booking Holdings',    ticker:'BKNG',      qty:9,     costEur:1320,  avgBuy:146.66, sector:'stocks',      currency:'USD', note:'avg of 3 tranches'},
+  {name:'ASML',                ticker:'ASML.AS',   qty:1,     costEur:1434,  avgBuy:1431.00,sector:'stocks',      currency:'EUR'},
+  {name:'Intuitive Surgical',  ticker:'ISRG',      qty:3,     costEur:955,   avgBuy:318.43, sector:'stocks',      currency:'USD'},
+  {name:'Netflix',             ticker:'NFLX',      qty:20,    costEur:1482,  avgBuy:74.08,  sector:'stocks',      currency:'USD', note:'avg of 2 tranches'},
+  {name:'Vici Properties',     ticker:'VICI',      qty:50,    costEur:1121,  avgBuy:22.42,  sector:'stocks',      currency:'USD'},
+  {name:'Chapters Group',      ticker:'CHG.DE',    qty:25,    costEur:764,   avgBuy:30.57,  sector:'stocks',      currency:'EUR'},
+  {name:'Alphabet',            ticker:'GOOGL',     qty:4,     costEur:1024,  avgBuy:255.97, sector:'stocks',      currency:'USD'},
+  {name:'Rollins',             ticker:'ROL',       qty:30,    costEur:1012,  avgBuy:33.72,  sector:'stocks',      currency:'USD'},
+  {name:'Microsoft',           ticker:'MSFT',      qty:2,     costEur:701,   avgBuy:350.74, sector:'stocks',      currency:'USD'},
+  {name:'Medpace',             ticker:'MEDP',      qty:1,     costEur:360,   avgBuy:360.17, sector:'stocks',      currency:'USD'},
+  {name:'Silver Miners (SLVR)',ticker:'SLVR',      qty:40,    costEur:1015,  avgBuy:25.37,  sector:'commodities', currency:'USD'},
+  {name:'Copper Miners (COPX)',ticker:'COPX',      qty:22,    costEur:780,   avgBuy:35.44,  sector:'commodities', currency:'USD'},
+  {name:'Corn 2x (4RT4)',      ticker:'4RT4.DE',   qty:1000,  costEur:813,   avgBuy:0.81,   sector:'commodities', currency:'EUR'},
+  {name:'Petroleo Brasileiro', ticker:'PBR',       qty:40,    costEur:258,   avgBuy:12.19,  sector:'commodities', currency:'USD', note:'multiple tranches'},
+  {name:'Palladium 2x (2PAL)', ticker:'2PAL.L',    qty:100,   costEur:550,   avgBuy:5.50,   sector:'commodities', currency:'GBP'},
+  {name:'Silver 2x (4RUE)',    ticker:'4RUE.DE',   qty:30,    costEur:512,   avgBuy:17.08,  sector:'commodities', currency:'EUR'},
+  {name:'Physical Gold',       ticker:'XAU-EUR',   qty:0.902, costEur:0,     avgBuy:0,      sector:'commodities', currency:'EUR', note:'not in DeGiro'},
+  {name:'Physical Silver',     ticker:'XAG-EUR',   qty:136.65,costEur:0,     avgBuy:0,      sector:'commodities', currency:'EUR', note:'not in DeGiro'},
+];
+
+var priceMap   = {}; // ticker -> {priceEur, change}
+var eurusd     = 1.05;
+var eurgbp     = 0.85;
+var sortCol    = 'pct';
+var sortDir    = -1; // -1 = desc
+
+// ── Format helpers ────────────────────────────────────────────────────────────
+function fmtEur(v){
+  if(isNaN(v)||v==null) return '—';
+  return '€' + Math.round(v).toLocaleString('nl-NL');
+}
+function fmtPct(v){
+  if(isNaN(v)||v==null) return '—';
+  return (v>0?'+':'') + v.toFixed(1) + '%';
+}
+function fmtPrice(v, cur){
+  if(!v||isNaN(v)) return '—';
+  if(cur==='USD') return '$' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return '€' + v.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// ── Worker fetch ──────────────────────────────────────────────────────────────
+function fetchWorker(ticker, type){
+  var url = WORKER + '?ticker=' + encodeURIComponent(ticker) + '&type=' + (type||'yahoo');
+  return fetch(url, {signal: AbortSignal.timeout(12000)})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d.error) throw new Error(d.error);
+      return d;
+    });
+}
+
+function getYahooTicker(t){
+  if(t==='XAU-EUR') return 'XAUEUR=X';
+  if(t==='XAG-EUR') return 'XAGEUR=X';
+  return t;
+}
+function getYahooType(t){
+  if(t==='XAU-EUR'||t==='XAG-EUR') return 'yahoo_quote';
+  return 'yahoo';
+}
+
+// ── Load all prices ───────────────────────────────────────────────────────────
+function loadPrices(){
+  document.getElementById('lastUpdate').textContent = 'Updating prices…';
+
+  // FX rates first
+  var fxPromise = Promise.all([
+    fetchWorker('EURUSD=X','yahoo').catch(function(){ return {price:1.05}; }),
+    fetchWorker('EURGBP=X','yahoo').catch(function(){ return {price:0.85}; }),
+  ]).then(function(res){
+    eurusd = res[0].price || 1.05;
+    eurgbp = res[1].price || 0.85;
+  });
+
+  fxPromise.then(function(){
+    var fetches = POSITIONS_DATA.map(function(p){
+      var t = p.ticker;
+      var delay = (t==='BTC-EUR'||t==='LINK-EUR') ? 1200 : 0;
+      return new Promise(function(res){ setTimeout(res, delay); })
+        .then(function(){
+          var fetchFn;
+          if(t==='BTC-EUR'||t==='LINK-EUR'){
+            fetchFn = fetchWorker(t,'coingecko');
+          } else {
+            fetchFn = fetchWorker(getYahooTicker(t), getYahooType(t));
+          }
+          return fetchFn.catch(function(){ return null; });
+        });
+    });
+
+    Promise.all(fetches).then(function(results){
+      POSITIONS_DATA.forEach(function(p, i){
+        var d = results[i];
+        if(!d) return;
+        var priceLocal = d.price;
+        var priceEur;
+        if(p.currency === 'USD'){
+          priceEur = priceLocal / eurusd;
+        } else if(p.currency === 'GBP'){
+          var gbp = (d.currency === 'GBp') ? priceLocal/100 : priceLocal;
+          priceEur = gbp / eurgbp;
+        } else {
+          priceEur = priceLocal;
+        }
+        priceMap[p.ticker] = {priceEur: priceEur, priceLocal: priceLocal, change: d.change||0};
+      });
+
+      renderTable();
+      var ts = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('lastUpdate').textContent = 'Updated ' + ts;
+    });
+  });
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderTable(){
+  var rows = POSITIONS_DATA.map(function(p){
+    var pm     = priceMap[p.ticker];
+    var priceEur = pm ? pm.priceEur : null;
+    var value  = priceEur ? priceEur * p.qty : null;
+    var cost   = p.costEur;
+    var pnl    = (value && cost) ? value - cost : null;
+    var pct    = (pnl && cost > 0) ? (pnl / cost) * 100 : null;
+    return {p:p, priceEur:priceEur, value:value, cost:cost, pnl:pnl, pct:pct, pm:pm};
+  });
+
+  // Sort
+  rows.sort(function(a,b){
+    var va = a[sortCol] || (sortCol==='value'?a.value:sortCol==='pnl'?a.pnl:sortCol==='pct'?a.pct:sortCol==='cost'?a.cost:sortCol==='qty'?a.p.qty:0) || -Infinity;
+    var vb = b[sortCol] || (sortCol==='value'?b.value:sortCol==='pnl'?b.pnl:sortCol==='pct'?b.pct:sortCol==='cost'?b.cost:sortCol==='qty'?b.p.qty:0) || -Infinity;
+    var getVal = function(r){
+      if(sortCol==='value') return r.value||0;
+      if(sortCol==='pnl')   return r.pnl||0;
+      if(sortCol==='pct')   return r.pct||-999;
+      if(sortCol==='cost')  return r.cost||0;
+      if(sortCol==='qty')   return r.p.qty||0;
+      return 0;
+    };
+    return (getVal(b) - getVal(a)) * sortDir;
+  });
+
+  // Summary
+  var totalCost=0, totalValue=0, totalPnl=0;
+  rows.forEach(function(r){
+    if(r.cost>0) totalCost += r.cost;
+    if(r.value)  totalValue += r.value;
+    if(r.pnl)    totalPnl  += r.pnl;
+  });
+  var totalPct = totalCost>0 ? (totalPnl/totalCost)*100 : 0;
+
+  document.getElementById('sumInvested').textContent = fmtEur(totalCost);
+  document.getElementById('sumValue').textContent    = fmtEur(totalValue);
+  var pnlEl = document.getElementById('sumPnl');
+  pnlEl.textContent = fmtEur(totalPnl);
+  pnlEl.className = 'sum-value ' + (totalPnl>=0?'pos':'neg');
+  document.getElementById('sumPnlPct').textContent = fmtPct(totalPct) + ' total return';
+  document.getElementById('sumRealised').textContent = '—';
+
+  // Rows
+  var html = '';
+  rows.forEach(function(r){
+    var p      = r.p;
+    var pct    = r.pct;
+    var pnl    = r.pnl;
+    var value  = r.value;
+    var cost   = r.cost;
+    var pm     = r.pm;
+
+    var pctClass = pct == null ? 'pct-neu' : (pct>=0 ? 'pct-pos' : 'pct-neg');
+    var pnlClass = pnl == null ? '' : (pnl>=0 ? 'pos' : 'neg');
+
+    // Visual bar: max 100% width for ±50%
+    var barW = pct != null ? Math.min(Math.abs(pct)/50*100, 100) : 0;
+    var barColor = pct == null ? '#5A6378' : (pct>=0 ? '#74C69D' : '#ef4444');
+
+    var avgDisplay = p.avgBuy > 0 ? fmtPrice(p.avgBuy, p.currency) : '—';
+    var liveDisplay = pm ? fmtPrice(pm.priceLocal, p.currency) : '~';
+    var changeStr = pm ? (' <span style="color:' + (pm.change>=0?'#74C69D':'#ef4444') + ';font-size:10px">' + (pm.change>=0?'▲':'▼') + Math.abs(pm.change).toFixed(1)+'%</span>') : '';
+
+    html += '<tr>'
+      + '<td><div class="name-cell">' + p.name + '</div>'
+      + '<div class="sub-cell"><span class="badge badge-' + p.sector + '">' + p.sector + '</span>'
+      + (p.note ? ' <span style="color:var(--fg3)">· '+p.note+'</span>' : '') + '</div></td>'
+      + '<td class="r">' + (cost>0?fmtEur(cost):'<span style="color:var(--fg3)">—</span>') + '</td>'
+      + '<td class="r">' + (value?fmtEur(value):'<span style="color:var(--fg3)">~</span>') + '</td>'
+      + '<td class="r ' + pnlClass + '">' + (pnl!=null?fmtEur(pnl):'—') + '</td>'
+      + '<td class="r"><span class="' + pctClass + '">' + (pct!=null?fmtPct(pct):'—') + '</span>'
+      + (pct!=null?'<div style="margin-top:3px"><span class="bar-wrap"><span class="bar-fill" style="width:'+barW+'%;background:'+barColor+'"></span></span></div>':'')
+      + '</td>'
+      + '<td class="r" style="color:var(--fg3)">' + p.qty + '</td>'
+      + '<td class="r" style="color:var(--fg3)">' + avgDisplay + '</td>'
+      + '<td class="r">' + liveDisplay + changeStr + '</td>'
+      + '</tr>';
+  });
+
+  document.getElementById('tbody').innerHTML = html;
+
+  var priceCount = Object.keys(priceMap).length;
+  document.getElementById('statusMsg').textContent =
+    priceCount + ' / ' + POSITIONS_DATA.length + ' live prices loaded';
+}
+
+// ── Sort ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('thead th[data-sort]').forEach(function(th){
+  th.addEventListener('click', function(){
+    var col = th.dataset.sort;
+    if(sortCol === col){ sortDir *= -1; }
+    else { sortCol = col; sortDir = -1; }
+    renderTable();
+  });
+});
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+function hideLock(){
+  document.getElementById('lockOverlay').style.display = 'none';
+  document.getElementById('premiumBar').style.display  = 'block';
+  loadPrices();
+  setInterval(loadPrices, 120000); // refresh every 2 min
+}
+
+function checkPw(){
+  var v = document.getElementById('pwInput').value.trim();
+  if(v === PASSWORD){
+    try{ localStorage.setItem('mi-premium','1'); }catch(e){}
+    hideLock();
+  } else {
+    document.getElementById('lockErr').textContent = 'Incorrect password. Try again.';
+    document.getElementById('pwInput').value = '';
+  }
+}
+
+function logout(){
+  try{ localStorage.removeItem('mi-premium'); }catch(e){}
+  location.reload();
+}
+
+// Auto-unlock
+(function(){
+  try{
+    if(localStorage.getItem('mi-premium')==='1') hideLock();
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
