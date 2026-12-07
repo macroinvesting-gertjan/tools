@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment Tracker — Macro Investing Gertjan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0F1626;--bg2:#17213A;--bg3:#1A2744;--fg:#EDEBE3;--fg2:#A4ABBA;--fg3:#5A6378;
+  --accent:#1B4332;--accent2:#74C69D;--accentlt:#1C2E22;
+  --gold:#D9A93A;--goldlt:#2A2010;
+  --border:#2B3656;--font:'Inter',system-ui,sans-serif;
+  --bull:#22c55e;--bear:#ef4444;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6}
+
+/* NAV */
+.nav{background:#fff;border-bottom:1px solid #E0E0E0;padding:0 max(20px,env(safe-area-inset-left,0px))}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:52px;overflow-x:auto;white-space:nowrap}
+.nav-brand{font-family:'Lora',Georgia,serif;font-size:15px;font-weight:700;color:#1B4332;margin-right:12px;flex-shrink:0}
+.nav a{color:#4B4B55;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
+.nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
+
+/* LOCK */
+.lock-overlay{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:380px;width:100%;text-align:center}
+.lock-icon{font-size:40px;margin-bottom:16px}
+.lock-box h2{font-family:'Lora',Georgia,serif;font-size:22px;margin:0 0 8px}
+.lock-box p{font-size:14px;color:var(--fg2);margin:0 0 16px}
+.lock-pills{display:flex;gap:10px;justify-content:center;margin:0 0 20px}
+.lock-input{width:100%;padding:11px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--fg);font-family:inherit;font-size:15px;outline:none;margin-bottom:10px}
+.lock-input:focus{border-color:var(--gold)}
+.lock-btn{width:100%;padding:12px;background:var(--gold);border:none;border-radius:8px;color:#0A0800;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.lock-err{color:#ff6b6b;font-size:13px;margin-top:8px;min-height:18px}
+.lock-sub{margin-top:16px;font-size:12px;color:var(--fg3)}
+.lock-sub a{color:var(--accent2);text-decoration:none}
+
+/* PREMIUM BAR */
+.premium-bar{background:var(--goldlt);border-bottom:1px solid var(--gold);padding:8px max(20px,env(safe-area-inset-left,0px));display:none}
+.premium-bar-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--gold)}
+
+/* HERO */
+.hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:28px max(20px,env(safe-area-inset-left,0px)) 24px}
+.hero-inner{max-width:1080px;margin:0 auto}
+.hero-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.hero h1{font-family:'Lora',Georgia,serif;font-size:clamp(20px,3vw,30px);font-weight:700;margin:0 0 4px}
+.hero p{font-size:13px;color:var(--fg2);margin:0}
+
+/* SUMMARY CARDS */
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+@media(max-width:700px){.summary-row{grid-template-columns:repeat(2,1fr)}}
+.sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.sum-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:4px}
+.sum-value{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.sum-sub{font-size:12px;color:var(--fg3);margin-top:2px}
+.pos{color:var(--bull)}
+.neg{color:var(--bear)}
+
+/* PAGE */
+.page{max-width:1080px;margin:0 auto;padding:24px max(20px,env(safe-area-inset-left,0px)) 48px}
+
+/* FILTER TABS */
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-tab{background:none;border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-family:inherit;font-size:12px;font-weight:600;color:var(--fg2);cursor:pointer;transition:all .15s}
+.filter-tab.active,.filter-tab:hover{background:var(--accent2);border-color:var(--accent2);color:#0A1A0F}
+.filter-spacer{flex:1}
+.add-btn{background:var(--gold);border:none;border-radius:8px;padding:8px 16px;font-family:inherit;font-size:13px;font-weight:700;color:#0A0800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .2s}
+.add-btn:hover{opacity:.85}
+
+/* TABLE */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead th{background:var(--bg3);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg3);padding:10px 14px;text-align:left;white-space:nowrap}
+thead th:not(:first-child){text-align:right}
+tbody tr{border-top:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:12px 14px;font-size:13px;font-variant-numeric:tabular-nums;vertical-align:middle}
+tbody td:not(:first-child){text-align:right}
+.empty-row td{text-align:center!important;color:var(--fg3);font-size:13px;padding:40px 14px}
+
+.asset-name{font-weight:700;color:var(--fg)}
+.asset-ticker{font-size:11px;color:var(--fg3);margin-top:1px;text-transform:uppercase}
+.asset-type{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:4px;text-transform:uppercase;margin-top:2px}
+.type-stocks{background:#1B2E44;color:#74B4E8}
+.type-crypto{background:#2A1A44;color:#A47BE8}
+.type-commodities{background:#2A1A10;color:#E8A47B}
+
+.del-btn{background:none;border:none;color:var(--fg3);cursor:pointer;font-size:14px;padding:4px 8px;border-radius:4px;transition:all .15s;opacity:.5}
+.del-btn:hover{background:rgba(239,68,68,.15);color:#ef4444;opacity:1}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-bg.open{opacity:1;pointer-events:auto}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:400px}
+.modal h3{font-family:'Lora',Georgia,serif;font-size:18px;margin:0 0 20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--fg2);margin-bottom:5px}
+.field input,.field select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--fg);font-family:inherit;font-size:14px;padding:9px 12px;outline:none;transition:border-color .2s;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--accent2)}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-save{flex:1;background:var(--gold);border:none;border-radius:8px;padding:11px;font-family:inherit;font-size:14px;font-weight:700;color:#0A0800;cursor:pointer}
+.modal-cancel{background:none;border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-family:inherit;font-size:14px;color:var(--fg2);cursor:pointer}
+.modal-cancel:hover{background:var(--border)}
+
+/* BRAND BAR */
+.brand-bar{background:var(--accent);color:#fff;padding:12px max(24px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand-name{font-family:'Lora',Georgia,serif;font-size:16px;font-weight:700}
+.brand-sub{font-size:11px;opacity:.75;margin-top:1px}
+.brand-link{font-size:11px;color:rgba(255,255,255,0.8);text-decoration:none;border:1px solid rgba(255,255,255,0.3);border-radius:4px;padding:4px 10px;white-space:nowrap}
+.brand-link:hover{background:rgba(255,255,255,0.12)}
+
+.note{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:12px;color:var(--fg3);margin-top:20px;line-height:1.6}
+.note strong{color:var(--fg2)}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-box">
+    <div class="lock-icon">📈</div>
+    <h2>Investment Tracker</h2>
+    <p>Track your own stocks, crypto and commodities — premium members only.</p>
+    <div class="lock-pills">
+      <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--accent2)'" onmouseout="this.style.borderColor='var(--border)'">Monthly <strong style="color:var(--fg)">€24,99</strong></a>
+      <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--goldlt);border:1px solid #3A2E10;border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Yearly <strong style="color:var(--gold)">€149</strong> <span style="font-size:11px;color:var(--accent2)">best value</span></a>
+    </div>
+    <input class="lock-input" type="password" id="pwInput" placeholder="Enter password" autocomplete="current-password">
+    <button class="lock-btn" onclick="checkPw()">Unlock tracker</button>
+    <div class="lock-err" id="lockErr"></div>
+    <div class="lock-sub">Not a member yet? <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">Subscribe on Substack →</a></div>
+    <a href="index.html" style="display:inline-block;margin-top:16px;font-size:12px;color:#5A6378;text-decoration:none;">← Back to home</a>
+  </div>
+</div>
+
+<!-- PREMIUM BAR -->
+<div class="premium-bar" id="premiumBar">
+  <div class="premium-bar-inner">
+    ⭐ Premium access — Investment Tracker
+    <button onclick="logout()" style="margin-left:auto;background:none;border:1px solid var(--gold);border-radius:5px;color:var(--gold);font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit">Log out</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">Macro Investing — Gertjan</span>
+    <a href="index.html">Home</a>
+    <a href="macro-dashboard.html">Macro Dashboard</a>
+    <a href="checklist.html">Checklist</a>
+    <a href="dcf-calculator.html">DCF Calculator</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="tracker.html" class="active">My Tracker</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Premium — Personal Tracker</div>
+    <h1>My Investment Tracker</h1>
+    <p>Add your holdings manually. Track your gain/loss per position and in total.</p>
+  </div>
+</div>
+
+<!-- BRAND BAR -->
+<div class="brand-bar">
+  <div>
+    <div class="brand-name">Macro Investing — Gertjan</div>
+    <div class="brand-sub">Started in 2020 with €200 and zero experience. Now I share the journey.</div>
+  </div>
+  <a class="brand-link" href="https://macrogertjan.substack.com" target="_blank" rel="noopener">📬 Read the newsletter</a>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+  <!-- SUMMARY -->
+  <div class="summary-row">
+    <div class="sum-card">
+      <div class="sum-label">Total invested</div>
+      <div class="sum-value" id="totalInvested">€0</div>
+      <div class="sum-sub">Cost basis</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Current value</div>
+      <div class="sum-value" id="totalValue">€0</div>
+      <div class="sum-sub">At current prices</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Total gain / loss</div>
+      <div class="sum-value" id="totalPnl">€0</div>
+      <div class="sum-sub" id="totalPnlPct">0.00%</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Positions</div>
+      <div class="sum-value" id="posCount">0</div>
+      <div class="sum-sub">Holdings tracked</div>
+    </div>
+  </div>
+
+  <!-- FILTER + ADD -->
+  <div class="filter-row">
+    <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-tab" onclick="setFilter('stocks',this)">📊 Stocks</button>
+    <button class="filter-tab" onclick="setFilter('crypto',this)">🪙 Crypto</button>
+    <button class="filter-tab" onclick="setFilter('commodities',this)">🥇 Commodities</button>
+    <div class="filter-spacer"></div>
+    <button class="add-btn" onclick="openModal()">+ Add position</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Type</th>
+          <th>Shares / Units</th>
+          <th>Avg. buy price</th>
+          <th>Current price</th>
+          <th>Invested</th>
+          <th>Value</th>
+          <th>Gain / Loss</th>
+          <th>%</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr class="empty-row"><td colspan="10">No positions yet — click "+ Add position" to get started.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>💡 How it works:</strong> Enter your positions manually. Update the current price whenever you want an up-to-date overview. Your data is saved in your browser — only you can see it, on this device.
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h3 id="modalTitle">Add position</h3>
+    <div class="field">
+      <label>Asset type</label>
+      <select id="fType">
+        <option value="stocks">📊 Stocks</option>
+        <option value="crypto">🪙 Crypto</option>
+        <option value="commodities">🥇 Commodities</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Name (e.g. Apple, Bitcoin, Gold)</label>
+      <input type="text" id="fName" placeholder="Apple">
+    </div>
+    <div class="field">
+      <label>Ticker / symbol (e.g. AAPL, BTC, GC=F)</label>
+      <input type="text" id="fTicker" placeholder="AAPL" style="text-transform:uppercase">
+    </div>
+    <div class="field">
+      <label>Number of shares / units</label>
+      <input type="number" id="fShares" placeholder="10" min="0" step="any">
+    </div>
+    <div class="field">
+      <label>Average buy price (€)</label>
+      <input type="number" id="fBuy" placeholder="150.00" min="0" step="any">
+    </div>
+    <div class="field">
+      <label>Current price (€)</label>
+      <input type="number" id="fCurrent" placeholder="175.00" min="0" step="any">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="savePosition()">Save position</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PW = 'macroinvesting33';
+const KEY = 'mi-tracker-v1';
+let positions = [];
+let activeFilter = 'all';
+let editId = null;
+
+// AUTH
+function checkPw(){
+  const v = document.getElementById('pwInput').value;
+  if(v === PW){
+    localStorage.setItem('mi-premium','1');
+    unlock();
+  } else {
+    document.getElementById('lockErr').textContent = 'Incorrect password. Get access at macrogertjan.substack.com';
+  }
+}
+document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key==='Enter') checkPw(); });
+
+function unlock(){
+  document.getElementById('lockOverlay').style.display='none';
+  document.getElementById('premiumBar').style.display='block';
+  loadData();
+  render();
+}
+
+function logout(){
+  localStorage.removeItem('mi-premium');
+  location.reload();
+}
+
+if(localStorage.getItem('mi-premium')==='1') unlock();
+
+// DATA
+function loadData(){
+  try{ positions = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ positions=[]; }
+}
+function saveData(){
+  try{ localStorage.setItem(KEY, JSON.stringify(positions)); } catch(e){}
+}
+
+// FILTER
+function setFilter(f, btn){
+  activeFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// RENDER
+function fmt(n){ return '€' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function fmtPct(n){ return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+
+function render(){
+  const filtered = activeFilter === 'all' ? positions : positions.filter(p => p.type === activeFilter);
+  const tbody = document.getElementById('tableBody');
+
+  if(filtered.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="10">No positions found. Click "+ Add position" to add one.</td></tr>';
+  } else {
+    tbody.innerHTML = filtered.map(p => {
+      const invested = p.shares * p.buy;
+      const value = p.shares * p.current;
+      const pnl = value - invested;
+      const pct = invested > 0 ? (pnl / invested) * 100 : 0;
+      const cls = pnl >= 0 ? 'pos' : 'neg';
+      const typeLabel = {stocks:'Stocks',crypto:'Crypto',commodities:'Commodities'}[p.type] || p.type;
+      const typeCls = 'type-'+p.type;
+      return `<tr>
+        <td><div class="asset-name">${esc(p.name)}</div><div class="asset-ticker">${esc(p.ticker)}</div></td>
+        <td><span class="asset-type ${typeCls}">${typeLabel}</span></td>
+        <td>${p.shares}</td>
+        <td>${fmt(p.buy)}</td>
+        <td>
+          <input type="number" value="${p.current}" min="0" step="any"
+            style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--fg);font-family:inherit;font-size:12px;padding:4px 8px;width:90px;text-align:right;outline:none;"
+            onchange="updatePrice('${p.id}',this.value)"
+            onfocus="this.style.borderColor='var(--accent2)'"
+            onblur="this.style.borderColor='var(--border)'">
+        </td>
+        <td>${fmt(invested)}</td>
+        <td>${fmt(value)}</td>
+        <td class="${cls}">${pnl>=0?'+':''}${fmt(pnl)}</td>
+        <td class="${cls}">${fmtPct(pct)}</td>
+        <td><button class="del-btn" onclick="deletePosition('${p.id}')" title="Remove">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // summary
+  const all = positions;
+  const totalInv = all.reduce((s,p)=>s+p.shares*p.buy,0);
+  const totalVal = all.reduce((s,p)=>s+p.shares*p.current,0);
+  const totalPnl = totalVal - totalInv;
+  const totalPct = totalInv > 0 ? (totalPnl/totalInv)*100 : 0;
+
+  document.getElementById('totalInvested').textContent = fmt(totalInv);
+  document.getElementById('totalValue').textContent = fmt(totalVal);
+  const pnlEl = document.getElementById('totalPnl');
+  pnlEl.textContent = (totalPnl>=0?'+':'')+fmt(totalPnl);
+  pnlEl.className = 'sum-value ' + (totalPnl>=0?'pos':'neg');
+  const pctEl = document.getElementById('totalPnlPct');
+  pctEl.textContent = fmtPct(totalPct);
+  pctEl.className = 'sum-sub ' + (totalPct>=0?'pos':'neg');
+  document.getElementById('posCount').textContent = all.length;
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function updatePrice(id, val){
+  const p = positions.find(x=>x.id===id);
+  if(p){ p.current = parseFloat(val)||0; saveData(); render(); }
+}
+
+function deletePosition(id){
+  positions = positions.filter(x=>x.id!==id);
+  saveData(); render();
+}
+
+// MODAL
+function openModal(id){
+  editId = id||null;
+  document.getElementById('modalTitle').textContent = id ? 'Edit position' : 'Add position';
+  if(id){
+    const p = positions.find(x=>x.id===id);
+    if(p){
+      document.getElementById('fType').value = p.type;
+      document.getElementById('fName').value = p.name;
+      document.getElementById('fTicker').value = p.ticker;
+      document.getElementById('fShares').value = p.shares;
+      document.getElementById('fBuy').value = p.buy;
+      document.getElementById('fCurrent').value = p.current;
+    }
+  } else {
+    document.getElementById('fType').value='stocks';
+    document.getElementById('fName').value='';
+    document.getElementById('fTicker').value='';
+    document.getElementById('fShares').value='';
+    document.getElementById('fBuy').value='';
+    document.getElementById('fCurrent').value='';
+  }
+  document.getElementById('modalBg').classList.add('open');
+  setTimeout(()=>document.getElementById('fName').focus(),100);
+}
+
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); }
+function closeModalOutside(e){ if(e.target===document.getElementById('modalBg')) closeModal(); }
+
+function savePosition(){
+  const name = document.getElementById('fName').value.trim();
+  const ticker = document.getElementById('fTicker').value.trim().toUpperCase();
+  const shares = parseFloat(document.getElementById('fShares').value);
+  const buy = parseFloat(document.getElementById('fBuy').value);
+  const current = parseFloat(document.getElementById('fCurrent').value);
+  const type = document.getElementById('fType').value;
+
+  if(!name || isNaN(shares) || isNaN(buy) || isNaN(current)){
+    alert('Please fill in all fields.'); return;
+  }
+
+  if(editId){
+    const p = positions.find(x=>x.id===editId);
+    if(p){ Object.assign(p,{name,ticker,shares,buy,current,type}); }
+  } else {
+    positions.push({ id: Date.now().toString(), name, ticker, shares, buy, current, type });
+  }
+
+  saveData(); render(); closeModal();
+}
+</script>
+</body>
+</html>
