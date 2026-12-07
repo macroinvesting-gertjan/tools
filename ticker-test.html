@@ -61,16 +61,15 @@ var TICKERS = [
   ['4RT4.L',    'Corn 2x (LSE)',          'yahoo'],
   ['2PAL.L',    'Palladium 2x (LSE)',     'yahoo'],
   ['0FHY.L',    'Silver 2x (LSE)',        'yahoo'],
-  // Commodities EUR
-  ['XAUEUR=X',  'Goud in EUR',            'yahoo'],
-  ['XAGEUR=X',  'Zilver in EUR',          'yahoo'],
+  // Commodities EUR — via yahoo_quote (v7, betrouwbaarder voor FX/metals)
+  ['XAUEUR=X',  'Goud in EUR',            'yahoo_quote'],
+  ['XAGEUR=X',  'Zilver in EUR',          'yahoo_quote'],
   // FX
-  ['EURUSD=X',  'EUR/USD',               'yahoo'],
-  ['EURGBP=X',  'EUR/GBP',              'yahoo'],
-  // Crypto
-  ['BTCEUR=X',  'Bitcoin EUR (Yahoo)',    'yahoo'],
-  ['BTC-EUR',   'Bitcoin EUR (Bitvavo)', 'bitvavo'],
-  ['LINK-EUR',  'Chainlink (Bitvavo)',   'bitvavo'],
+  ['EURUSD=X',  'EUR/USD',               'yahoo_quote'],
+  ['EURGBP=X',  'EUR/GBP',              'yahoo_quote'],
+  // Crypto via CoinGecko
+  ['BTC-EUR',   'Bitcoin EUR (CoinGecko)',  'coingecko'],
+  ['LINK-EUR',  'Chainlink EUR (CoinGecko)','coingecko'],
 ];
 
 function log(msg){
