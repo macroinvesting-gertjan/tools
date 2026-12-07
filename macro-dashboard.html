@@ -128,8 +128,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
           {"proName":"BITSTAMP:BTCUSD","title":"Bitcoin"},
           {"description":"Gold","proName":"FOREXCOM:XAUUSD"},
           {"description":"Silver","proName":"FOREXCOM:XAGUSD"},
-          {"description":"WTI Oil","proName":"NYMEX:CL1!"},
-          {"description":"10Y Treasury","proName":"TVC:US10Y"},
           {"description":"US Dollar","proName":"TVC:DXY"}
         ],
         "showSymbolLogo": true,
@@ -214,31 +212,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
       </div>
     </div>
 
-    <!-- WTI Oil -->
-    <div class="widget-card">
-      <div class="widget-card-header">
-        <span class="widget-card-label">WTI Crude Oil</span>
-        <span class="widget-card-asset">CL1!</span>
-      </div>
-      <div class="tradingview-widget-container" style="padding:0 8px 8px">
-        <div class="tradingview-widget-container__widget"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {
-          "symbol": "NYMEX:CL1!",
-          "width": "100%",
-          "height": 220,
-          "locale": "en",
-          "dateRange": "3M",
-          "colorTheme": "light",
-          "isTransparent": true,
-          "autosize": false,
-          "largeChartUrl": "",
-          "noTimeScale": false
-        }
-        </script>
-      </div>
-    </div>
-
   </div>
 
   <!-- S&P 500 full width -->
@@ -295,31 +268,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
       </div>
     </div>
 
-    <!-- 10Y Treasury -->
-    <div class="widget-card">
-      <div class="widget-card-header">
-        <span class="widget-card-label">10-Year Treasury Yield</span>
-        <span class="widget-card-asset">US10Y</span>
-      </div>
-      <div class="tradingview-widget-container" style="padding:0 8px 8px">
-        <div class="tradingview-widget-container__widget"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-        {
-          "symbol": "TVC:US10Y",
-          "width": "100%",
-          "height": 220,
-          "locale": "en",
-          "dateRange": "3M",
-          "colorTheme": "light",
-          "isTransparent": true,
-          "autosize": false,
-          "largeChartUrl": "",
-          "noTimeScale": false
-        }
-        </script>
-      </div>
-    </div>
-
   </div>
 
   <!-- Market overview wide -->
@@ -337,10 +285,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
             "originalName": "Macro assets",
             "symbols": [
               {"name":"FOREXCOM:XAUUSD","displayName":"Gold"},
-              {"name":"FOREXCOM:XAGUSD","displayName":"Silver"},
-              {"name":"NYMEX:CL1!","displayName":"WTI Oil"},
-              {"name":"NYMEX:NG1!","displayName":"Natural Gas"},
-              {"name":"COMEX:HG1!","displayName":"Copper"}
+              {"name":"FOREXCOM:XAGUSD","displayName":"Silver"}
             ]
           },
           {
@@ -357,8 +302,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
             "name": "Rates & FX",
             "originalName": "Rates & FX",
             "symbols": [
-              {"name":"TVC:US10Y","displayName":"10Y Treasury"},
-              {"name":"TVC:US02Y","displayName":"2Y Treasury"},
               {"name":"TVC:DXY","displayName":"US Dollar (DXY)"},
               {"name":"FX:EURUSD","displayName":"EUR/USD"}
             ]
