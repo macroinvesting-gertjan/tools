@@ -269,7 +269,7 @@ var positions = [
   {name:'Corn 2x (4RT4)',       ticker:'4RT4.DE',  qty:1000,   sector:'commodities', currency:'EUR'},
   {name:'Petroleo Brasileiro',  ticker:'PBR',      qty:40,     sector:'commodities', currency:'USD'},
   {name:'Palladium 2x (2PAL)',  ticker:'2PAL.L',   qty:100,    sector:'commodities', currency:'GBP'},
-  {name:'Silver 2x (LSIL)',     ticker:'LSIL.L',   qty:30,     sector:'commodities', currency:'GBP'},
+  {name:'Silver 2x (4RUE)',     ticker:'4RUE.DE',  qty:30,     sector:'commodities', currency:'EUR'},
   // CRYPTO
   {name:'Bitcoin',              ticker:'BTC-EUR',  qty:0.065,  sector:'crypto',      currency:'EUR'},
   {name:'Chainlink',            ticker:'LINK-EUR', qty:88.08,  sector:'crypto',      currency:'EUR'},
@@ -325,11 +325,11 @@ function getYahooType(ticker){
 
 // Static fallbacks — shown with ~ if all live methods fail
 var STATIC = {
-  'XAU-EUR':  3100,  'XAG-EUR':  36.0,
+  'XAU-EUR':  2890,  'XAG-EUR':  41.58, // dec 2026 — update via worker v2
   'BTC-EUR':  94000, 'LINK-EUR':  13.0,
   'SLVR':     31,    'COPX':      40,
-  '4RT4.DE':  4.0,   '2PAL.L':   10.5,
-  'LSIL.L':   25.0,  'PBR':       13,
+  '4RT4.DE':  0.7975,'2PAL.L':   10.5,
+  '4RUE.DE':  5.78,  'PBR':       13,
   'O':        55,    'NVO':       80,
   'KNSL':     410,   'RACE':      400,
   'SPGI':     490,   'BKNG':      5000,
@@ -473,8 +473,12 @@ function loadPrices(){
     if(fx[0] && fx[0].price) eurUsd = fx[0].price;
     if(fx[1] && fx[1].price) eurGbp = fx[1].price;
 
+    // Crypto (CoinGecko) iets later ophalen om rate-limit te vermijden
     var fetches = positions.map(function(p){
-      return fetchOne(p).catch(function(){ return null; });
+      var delay = (p.ticker === 'BTC-EUR' || p.ticker === 'LINK-EUR') ? 1200 : 0;
+      return new Promise(function(res){
+        setTimeout(function(){ res(fetchOne(p).catch(function(){ return null; })); }, delay);
+      }).then(function(p){ return p; });
     });
     return Promise.all(fetches);
   }).then(function(results){
