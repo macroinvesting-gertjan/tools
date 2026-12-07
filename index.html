@@ -59,6 +59,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .hero-cta{display:inline-flex;align-items:center;gap:8px;background:#0F1626;color:#fff;text-decoration:none;font-size:15px;font-weight:700;padding:12px 24px;border-radius:10px;margin-top:24px;transition:opacity .15s}
 .hero-cta:hover{opacity:.88}
 
+.feedback-banner{background:var(--goldlt);border-top:1px solid #3A2E10;border-bottom:1px solid #3A2E10;padding:28px max(20px,env(safe-area-inset-left,0px))}
+.feedback-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.feedback-title{font-size:16px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.feedback-sub{font-size:13px;color:#C49A2A;max-width:50ch;line-height:1.5}
+.feedback-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1A1200;text-decoration:none;font-size:13px;font-weight:700;padding:10px 20px;border-radius:8px;transition:opacity .15s;white-space:nowrap}
+.feedback-btn:hover{opacity:.88}
+
 .footer{text-align:center;padding:20px;font-size:11px;color:var(--fg3);border-top:1px solid var(--border)}
 .footer a{color:var(--accent2);text-decoration:none}
 </style>
@@ -127,6 +134,17 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
       <div class="tool-cta">Open guide</div>
     </a>
 
+  </div>
+</div>
+
+<!-- Feedback banner -->
+<div class="feedback-banner">
+  <div class="feedback-inner">
+    <div class="feedback-text">
+      <div class="feedback-title">💬 Share your feedback</div>
+      <div class="feedback-sub">What are your biggest struggles as an investor? What topics would you like me to cover? Let me know — I read every message.</div>
+    </div>
+    <a class="feedback-btn" href="https://macrogertjan.substack.com/inbox" target="_blank" rel="noopener">Send a message →</a>
   </div>
 </div>
 
