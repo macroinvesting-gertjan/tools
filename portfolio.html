@@ -103,9 +103,32 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
 
 .disclaimer{margin-top:24px;font-size:12px;color:var(--fg3);border-top:1px solid var(--border);padding-top:16px}
 .disclaimer a{color:var(--accent2);text-decoration:none}
+
+/* Chart modal */
+.chart-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px)}
+.chart-modal.hidden{display:none}
+.chart-modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:680px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.6)}
+.chart-modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.chart-modal-title{font-weight:700;font-size:15px}
+.chart-modal-close{background:none;border:none;color:var(--fg3);font-size:22px;cursor:pointer;padding:0 4px;line-height:1}
+.chart-modal-close:hover{color:var(--fg)}
+.chart-modal-body{padding:12px}
+.td-asset-link{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-decoration-color:var(--fg3)}
+.td-asset-link:hover{color:var(--accent2);text-decoration-color:var(--accent2)}
 </style>
 </head>
 <body>
+
+<!-- TradingView chart modal -->
+<div class="chart-modal hidden" id="tvModal" onclick="closeModal(event)">
+  <div class="chart-modal-box" id="tvModalBox">
+    <div class="chart-modal-header">
+      <span class="chart-modal-title" id="tvModalTitle">Chart</span>
+      <button class="chart-modal-close" onclick="closeModal(null)">×</button>
+    </div>
+    <div class="chart-modal-body" id="tvModalBody"></div>
+  </div>
+</div>
 
 <div class="lock-overlay" id="lockOverlay">
   <div class="lock-box">
@@ -586,7 +609,7 @@ function renderTable(){
       ? p.qty.toLocaleString('en-GB',{maximumFractionDigits:3})+' '+p.unit
       : p.qty.toLocaleString('en-GB',{maximumFractionDigits:4});
     return '<tr>'
-      +'<td><div class="td-asset">'+p.name+'</div><div class="td-ticker">'+p.ticker+'</div></td>'
+      +'<td><div class="td-asset td-asset-link" onclick="openChart(\''+p.ticker+'\',\''+p.name.replace(/'/g,"\\'")+'\')" title="Open TradingView chart">'+p.name+'</div><div class="td-ticker">'+p.ticker+'</div></td>'
       +'<td class="td-sector">'+sectorBadge+'</td>'
       +'<td class="td-num">'+qtyDisp+'</td>'
       +'<td class="td-num td-price">'+priceDisp+'</td>'
@@ -689,6 +712,80 @@ function logout(){
 }
 
 document.getElementById('pwInput').addEventListener('keydown',function(e){ if(e.key==='Enter') checkPw(); });
+
+// ─── TRADINGVIEW MODAL ────────────────────────────────────────────────
+// Mapping van interne ticker → TradingView symbool
+var TV_SYMBOLS = {
+  // Stocks
+  'O':        'NYSE:O',
+  'NVO':      'NYSE:NVO',
+  'KNSL':     'NYSE:KNSL',
+  'RACE':     'NYSE:RACE',
+  'SPGI':     'NYSE:SPGI',
+  'RMS.PA':   'EURONEXT:RMS',
+  'BKNG':     'NASDAQ:BKNG',
+  'ASML.AS':  'NASDAQ:ASML',
+  'ISRG':     'NASDAQ:ISRG',
+  'NFLX':     'NASDAQ:NFLX',
+  'VICI':     'NYSE:VICI',
+  'CHG.DE':   'XETR:CHG',
+  'GOOGL':    'NASDAQ:GOOGL',
+  'ROL':      'NYSE:ROL',
+  'MSFT':     'NASDAQ:MSFT',
+  'MEDP':     'NASDAQ:MEDP',
+  // Commodities
+  'XAG-EUR':  'FOREXCOM:XAGUSD',
+  'XAU-EUR':  'FOREXCOM:XAUUSD',
+  'SLVR':     'AMEX:SLVR',
+  'COPX':     'AMEX:COPX',
+  '4RT4.DE':  'XETR:4RT4',
+  'PBR':      'NYSE:PBR',
+  '2PAL.L':   'LSE:2PAL',
+  '4RUE.DE':  'XETR:4RUE',
+  // Crypto
+  'BTC-EUR':  'BITSTAMP:BTCUSD',
+  'LINK-EUR': 'COINBASE:LINKUSD',
+};
+
+function openChart(ticker, name){
+  var tvSym = TV_SYMBOLS[ticker];
+  if(!tvSym){ return; }
+  document.getElementById('tvModalTitle').textContent = name + ' — ' + ticker;
+  // Render TradingView widget in modal body
+  var body = document.getElementById('tvModalBody');
+  body.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+  var cfg = {
+    symbol: tvSym,
+    width: '100%',
+    height: 340,
+    locale: 'en',
+    dateRange: '3M',
+    colorTheme: 'dark',
+    isTransparent: true,
+    autosize: false,
+    largeChartUrl: '',
+    noTimeScale: false
+  };
+  var s = document.createElement('script');
+  s.type = 'text/javascript';
+  s.src  = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
+  s.async = true;
+  s.innerHTML = JSON.stringify(cfg);
+  body.querySelector('.tradingview-widget-container').appendChild(s);
+  document.getElementById('tvModal').classList.remove('hidden');
+  document.addEventListener('keydown', onModalKey);
+}
+
+function closeModal(e){
+  if(e && e.target !== document.getElementById('tvModal')) return;
+  document.getElementById('tvModal').classList.add('hidden');
+  document.getElementById('tvModalBody').innerHTML = '';
+  document.removeEventListener('keydown', onModalKey);
+}
+
+function onModalKey(e){
+  if(e.key === 'Escape') closeModal(null);
+}
 </script>
 </body>
 </html>
