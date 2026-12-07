@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Ticker Test</title>
+<style>
+body{font-family:monospace;background:#0F1626;color:#EDEBE3;padding:20px;font-size:13px}
+h2{color:#D9A93A;margin-bottom:4px}
+p{color:#A4ABBA;margin:0 0 16px;font-size:12px}
+table{border-collapse:collapse;width:100%;max-width:800px}
+th{text-align:left;padding:6px 10px;background:#17213A;color:#A4ABBA;font-size:11px;text-transform:uppercase}
+td{padding:6px 10px;border-bottom:1px solid #2B3656}
+.ok{color:#74C69D}
+.fail{color:#ef4444}
+.loading{color:#A4ABBA}
+.price{font-weight:700}
+#log{margin-top:20px;background:#0a0f1a;padding:12px;border-radius:8px;max-height:200px;overflow-y:auto;font-size:11px;color:#5A6378}
+button{background:#D9A93A;border:none;color:#000;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:700;margin-bottom:16px}
+</style>
+</head>
+<body>
+<h2>Yahoo Finance Ticker Test</h2>
+<p>Test welke tickers werken via allorigins proxy. Klik "Start test" en wacht ~30 seconden.</p>
+<button onclick="runTest()">▶ Start test</button>
+<div id="summary" style="margin-bottom:12px;color:#A4ABBA;font-size:12px"></div>
+<table>
+  <thead><tr><th>Ticker</th><th>Naam</th><th>Status</th><th>Prijs</th><th>Valuta</th><th>Fout</th></tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+<div id="log"></div>
+
+<script>
+var TICKERS = [
+  // Stocks USD
+  ['O',        'Realty Income'],
+  ['NVO',      'Novo Nordisk'],
+  ['KNSL',     'Kinsale Capital'],
+  ['RACE',     'Ferrari'],
+  ['SPGI',     'S&P Global'],
+  ['BKNG',     'Booking Holdings'],
+  ['ISRG',     'Intuitive Surgical'],
+  ['NFLX',     'Netflix'],
+  ['VICI',     'Vici Properties'],
+  ['GOOGL',    'Alphabet'],
+  ['ROL',      'Rollins'],
+  ['MSFT',     'Microsoft'],
+  ['MEDP',     'Medpace'],
+  ['PBR',      'Petrobras'],
+  ['SLVR',     'Silver Miners'],
+  ['COPX',     'Copper Miners'],
+  // Stocks EUR
+  ['RMS.PA',   'Hermès (Paris)'],
+  ['ASML.AS',  'ASML (Amsterdam)'],
+  ['MCE.DE',   'Chapters (Frankfurt)'],
+  // London ETFs
+  ['4RT4.L',   'Corn 2x (London)'],
+  ['2PAL.L',   'Palladium 2x (London)'],
+  ['0FHY.L',   'Silver 2x (London)'],
+  // Commodities EUR
+  ['XAUEUR=X', 'Goud in EUR'],
+  ['XAGEUR=X', 'Zilver in EUR'],
+  // Crypto EUR
+  ['BTCEUR=X', 'Bitcoin EUR (Yahoo)'],
+  ['LINKEUR=X','Chainlink EUR (Yahoo)'],
+  ['BTC-EUR',  'Bitcoin EUR (alt)'],
+  ['LINK-EUR', 'Chainlink EUR (alt)'],
+  // FX
+  ['EURUSD=X', 'EUR/USD'],
+  ['EURGBP=X', 'EUR/GBP'],
+];
+
+function log(msg){
+  var el = document.getElementById('log');
+  el.innerHTML += msg + '<br>';
+  el.scrollTop = el.scrollHeight;
+}
+
+function fetchYahoo(ticker){
+  var url = 'https://query1.finance.yahoo.com/v8/finance/chart/'
+    + encodeURIComponent(ticker)
+    + '?interval=1d&range=2d';
+  var proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+  return fetch(proxy, {signal: AbortSignal.timeout(10000)})
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function(outer){
+      var inner = typeof outer.contents === 'string' ? JSON.parse(outer.contents) : outer;
+      if(!inner.chart || !inner.chart.result || !inner.chart.result[0])
+        throw new Error('geen resultaat in response');
+      var meta = inner.chart.result[0].meta;
+      var price = meta.regularMarketPrice;
+      if(!price || isNaN(price)) throw new Error('prijs is null/NaN');
+      var cur = (meta.currency || '?').toUpperCase();
+      return {price: price, currency: cur};
+    });
+}
+
+function setRow(ticker, status, price, cur, err){
+  var row = document.getElementById('row-'+ticker.replace(/[^a-zA-Z0-9]/g,'_'));
+  if(!row) return;
+  if(status === 'ok'){
+    row.innerHTML = '<td class="ok">✅ OK</td>'
+      + '<td class="price">' + price.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:4}) + '</td>'
+      + '<td>' + cur + '</td>'
+      + '<td></td>';
+  } else {
+    row.innerHTML = '<td class="fail">❌ FAIL</td>'
+      + '<td>—</td><td>—</td>'
+      + '<td style="color:#ef4444;font-size:11px">' + (err||'').substring(0,60) + '</td>';
+  }
+}
+
+function runTest(){
+  document.getElementById('summary').textContent = 'Bezig...';
+  var tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  TICKERS.forEach(function(item){
+    var safeid = item[0].replace(/[^a-zA-Z0-9]/g,'_');
+    tbody.innerHTML += '<tr>'
+      + '<td style="color:#D9A93A">' + item[0] + '</td>'
+      + '<td style="color:#A4ABBA">' + item[1] + '</td>'
+      + '<td id="row-' + safeid + '" colspan="4" class="loading">⏳ laden...</td>'
+      + '</tr>';
+  });
+
+  var ok = 0, fail = 0;
+  var promises = TICKERS.map(function(item){
+    return fetchYahoo(item[0])
+      .then(function(res){
+        ok++;
+        setRow(item[0], 'ok', res.price, res.currency, null);
+        log('OK: ' + item[0] + ' = ' + res.price + ' ' + res.currency);
+      })
+      .catch(function(err){
+        fail++;
+        setRow(item[0], 'fail', null, null, err.message);
+        log('FAIL: ' + item[0] + ' → ' + err.message);
+      });
+  });
+
+  Promise.all(promises).then(function(){
+    document.getElementById('summary').innerHTML =
+      '<span style="color:#74C69D">✅ ' + ok + ' OK</span> &nbsp; '
+      + '<span style="color:#ef4444">❌ ' + fail + ' FAIL</span> '
+      + '— van ' + TICKERS.length + ' tickers';
+  });
+}
+</script>
+</body>
+</html>
