@@ -257,7 +257,7 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
   </div>
 
   <!-- Performance vs S&P 500 -->
-  <div class="perf-title">Performance vs S&amp;P 500</div>
+  <div class="perf-title">Performance</div>
   <div class="perf-grid" id="perfGrid"></div>
   <p class="perf-note" id="perfNote">Loading performance…</p>
 
@@ -477,9 +477,11 @@ var chartValues = [];
 var valueChart  = null;
 var chartRefreshInterval = null;
 
-// Geschiedenis (uit Cloudflare KV) + het live punt, samen in één grafiek van de laatste 24 uur
+// Geschiedenis (uit Cloudflare KV) + lokale reserve (deze browser) + het live punt, samen in één grafiek van 24 uur
 var histPoints = [];
+var histError  = '';
 var liveValue  = null;
+var LOCAL_KEY  = 'mi-chart-local-v1';
 
 function labelFor(d, now){
   var label = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -489,29 +491,49 @@ function labelFor(d, now){
   return label;
 }
 
+function readLocal(){
+  try{ var a = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; }
+}
+function saveLocalPoint(v){
+  try{
+    var a = readLocal(), now = Date.now();
+    if(!a.length || now - a[a.length-1].t >= 5*60*1000) a.push({t: now, v: Math.round(v)});
+    var since = now - 24*60*60*1000;
+    a = a.filter(function(p){ return p.t >= since; });
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(a));
+  }catch(e){}
+}
+
 function rebuildChart(){
-  var now = new Date();
-  var since = now.getTime() - 24*60*60*1000;
+  var now = new Date(), nowMs = now.getTime();
+  var since = nowMs - 24*60*60*1000;
+  // Server + lokaal samenvoegen, op tijd sorteren, punten binnen 4 min van elkaar maar één keer
+  var all = histPoints.concat(readLocal()).filter(function(p){ return p.t >= since; })
+    .sort(function(a,b){ return a.t - b.t; });
+  var pts = [];
+  all.forEach(function(p){ if(!pts.length || p.t - pts[pts.length-1].t >= 4*60*1000) pts.push(p); });
   chartLabels.length = 0; chartValues.length = 0;
-  histPoints.forEach(function(pt){
-    if(pt.t >= since){ chartLabels.push(labelFor(new Date(pt.t), now)); chartValues.push(pt.v); }
-  });
+  pts.forEach(function(p){ chartLabels.push(labelFor(new Date(p.t), now)); chartValues.push(p.v); });
   if(liveValue !== null){
-    chartLabels.push(labelFor(now, now)); chartValues.push(Math.round(liveValue));
+    if(pts.length && nowMs - pts[pts.length-1].t < 2*60*1000){
+      chartValues[chartValues.length-1] = Math.round(liveValue);
+    } else {
+      chartLabels.push(labelFor(now, now)); chartValues.push(Math.round(liveValue));
+    }
   }
   if(valueChart){
     valueChart.data.datasets[0].pointRadius = chartValues.length > 40 ? 0 : (chartValues.length > 12 ? 2 : 3);
     valueChart.update();
   }
   var n = chartValues.length;
-  document.getElementById('chartStartTime').textContent = n > 1
-    ? n + ' points · last 24 hours'
-    : (n === 1 ? '1 point so far — history builds up every 15 min' : 'no data yet');
+  var msg = n > 1 ? n + ' points · last 24 hours' : (n === 1 ? '1 point so far' : 'no data yet');
+  if(histError) msg += ' · server history unavailable (' + histError + ')';
+  else if(!histPoints.length) msg += ' · server history still empty';
+  document.getElementById('chartStartTime').textContent = msg;
 }
 
 // Laad geschiedenis uit Cloudflare KV via /history endpoint
 function loadChartHistory(){
-  document.getElementById('chartStartTime').textContent = 'loading history…';
   fetch(WORKER_URL + '/history', {signal: AbortSignal.timeout(25000)})
     .then(function(r){ return r.json().then(function(j){
       if(!r.ok || (j && j.error)) throw new Error((j && j.error) || ('HTTP ' + r.status));
@@ -519,10 +541,12 @@ function loadChartHistory(){
     }); })
     .then(function(points){
       histPoints = Array.isArray(points) ? points : [];
+      histError = '';
       rebuildChart();
     })
     .catch(function(e){
-      document.getElementById('chartStartTime').textContent = 'history unavailable (' + e.message + ')';
+      histError = e.message || 'error';
+      rebuildChart();
     });
 }
 
@@ -585,6 +609,7 @@ function initChart(){
 
 function addChartPoint(totalValue){
   liveValue = totalValue;
+  saveLocalPoint(totalValue);
   rebuildChart();
 }
 
@@ -786,12 +811,9 @@ function pctHtml(v, big){
   if(v===null || v===undefined || isNaN(v)) return '<span class="perf-na">—</span>';
   return '<span class="'+(v>=0?'perf-up':'perf-down')+'">'+fmtP(v)+'</span>';
 }
-function perfCard(label, since, me, sp){
-  var diff = (me!==null && sp!==null) ? me - sp : null;
+function perfCard(label, since, me){
   return '<div class="perf-card"><div class="perf-label">'+label+'</div><div class="perf-since">'+since+'</div>'
-    +'<div class="perf-me">'+pctHtml(me)+'</div>'
-    +'<div class="perf-row"><span>S&amp;P 500</span><b>'+pctHtml(sp)+'</b></div>'
-    +'<div class="perf-row perf-diff"><span>Difference</span><b>'+(diff===null?'<span class="perf-na">—</span>':'<span class="'+(diff>=0?'perf-up':'perf-down')+'">'+(diff>=0?'+':'')+diff.toFixed(2)+' pp</span>')+'</b></div></div>';
+    +'<div class="perf-me">'+pctHtml(me)+'</div></div>';
 }
 function renderPerf(perf){
   var now = new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Amsterdam'}));
@@ -816,12 +838,12 @@ function renderPerf(perf){
 
   var monthName = now.toLocaleDateString('en-GB',{month:'long'});
   document.getElementById('perfGrid').innerHTML =
-      perfCard('Today', 'since previous close', pTodayMe, pTodaySp)
-    + perfCard('This month', 'since 1 '+monthName, pMonthMe, pMonthSp)
-    + perfCard('This year', 'since 1 January '+y, ytdMe, ytdSp)
-    + perfCard('Since start', 'since '+(startRow?startRow.label:'start')+' (benchmark)', stMe, stSp);
+      perfCard('Today', 'since previous close', pTodayMe)
+    + perfCard('This month', 'since 1 '+monthName, pMonthMe)
+    + perfCard('This year', 'since 1 January '+y, ytdMe)
+    + perfCard('Since start', 'since '+(startRow?startRow.label:'start'), stMe);
 
-  var note = 'Today and this month use live prices and my current positions, cash included. This year and since start are linked to my monthly benchmark figures. S&P 500 moves are in USD price terms.';
+  var note = 'Today and this month use live prices and my current positions, cash included. This year and since start are linked to my monthly benchmark figures. For the comparison with the S&P 500, see the benchmark page.';
   if(!perf) note = 'Live performance is not available right now (worker update needed or no connection). ' + note;
   else if(!lastRow) note += ' Add last month\'s benchmark row to show year and since-start figures.';
   document.getElementById('perfNote').textContent = note;

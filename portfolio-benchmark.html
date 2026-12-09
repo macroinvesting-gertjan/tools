@@ -229,11 +229,6 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
       <div class="kpi-value c-pos" id="kOut">—</div>
       <div class="kpi-sub" id="kOutSub">per year, on average</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-label">Months ahead of the S&amp;P 500</div>
-      <div class="kpi-value" id="kWin">—</div>
-      <div class="kpi-sub" id="kWinSub">—</div>
-    </div>
   </div>
 
   <div class="panel">
@@ -332,10 +327,7 @@ function render(){
   document.getElementById('mYears').textContent = years.toFixed(2);
   document.getElementById('periodMeta').textContent = L[0] + ' – ' + L[n-1];
 
-  var rp = rets(P), rs = rets(S), wins = 0;
-  for(var i=0;i<rp.length;i++) if(rp[i] > rs[i]) wins++;
-  document.getElementById('kWin').textContent = wins + ' of ' + rp.length;
-  document.getElementById('kWinSub').textContent = Math.round(wins/rp.length*100) + '% of all months';
+  var rp = rets(P), rs = rets(S);
 
   // Per kalenderjaar (maand-einde tot maand-einde)
   var yrs = {}, order = [];
