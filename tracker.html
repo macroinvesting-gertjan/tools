@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 
 /* NAV */
 .nav{background:#fff;border-bottom:1px solid #E0E0E0;padding:0 max(20px,env(safe-area-inset-left,0px))}
-.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;overflow-x:visible;white-space:nowrap;flex-wrap:wrap;min-height:52px;padding:4px 0;height:auto}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:48px;padding:4px 0}
 .nav-brand{font-family:'Lora',Georgia,serif;font-size:14px;font-weight:700;color:#1B4332;margin-right:8px;flex-shrink:0}
 .nav a{color:#4B4B55;text-decoration:none;font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
 .nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
@@ -88,6 +88,7 @@ tbody td:not(:first-child){text-align:right}
 .type-stocks{background:#1B2E44;color:#74B4E8}
 .type-crypto{background:#2A1A44;color:#A47BE8}
 .type-commodities{background:#2A1A10;color:#E8A47B}
+.type-cash{background:#10291F;color:#5FCB9A}
 
 .del-btn{background:none;border:none;color:var(--fg3);cursor:pointer;font-size:14px;padding:4px 8px;border-radius:4px;transition:all .15s;opacity:.5}
 .del-btn:hover{background:rgba(239,68,68,.15);color:#ef4444;opacity:1}
@@ -124,10 +125,10 @@ tbody td:not(:first-child){text-align:right}
   <div class="lock-box">
     <div class="lock-icon">📈</div>
     <h2>Investment Tracker</h2>
-    <p>Track your own stocks, crypto and commodities — premium members only.</p>
+    <p>Track your own stocks, crypto, commodities and cash — premium members only.</p>
     <div class="lock-pills">
       <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--accent2)'" onmouseout="this.style.borderColor='var(--border)'">Monthly <strong style="color:var(--fg)">€24,99</strong></a>
-      <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--goldlt);border:1px solid #3A2E10;border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Yearly <strong style="color:var(--gold)"><span data-eb="on">€75</span><span data-eb="off" hidden>€149</span></strong> <s data-eb="on" style="font-size:11px;color:var(--fg3)">€149</s> <span data-eb="on" style="font-size:11px;color:var(--accent2)">early bird -50%</span><span data-eb="off" hidden style="font-size:11px;color:var(--accent2)">best value</span></a>
+      <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--goldlt);border:1px solid #3A2E10;border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Yearly <strong style="color:var(--gold)">€149</strong> <span style="font-size:11px;color:var(--accent2)">best value</span></a>
     </div>
     <input class="lock-input" type="password" id="pwInput" placeholder="Enter password" autocomplete="current-password">
     <button class="lock-btn" onclick="checkPw()">Unlock tracker</button>
@@ -150,9 +151,9 @@ tbody td:not(:first-child){text-align:right}
   <div class="nav-inner">
     <span class="nav-brand">Macro Investing — Gertjan</span>
     <a href="index.html">Home</a>
-    <a href="macro-dashboard.html">Dashboard</a>
+    <a href="macro-dashboard.html">Macro Dashboard</a>
     <a href="checklist.html">Checklist</a>
-    <a href="dcf-calculator.html">Calculator</a>
+    <a href="articles.html">Macro Articles</a>
     <a href="portfolio.html">Portfolio</a>
     <a href="tracker.html" class="active">My Tracker</a>
   </div>
@@ -218,6 +219,7 @@ tbody td:not(:first-child){text-align:right}
     <button class="filter-tab" onclick="setFilter('stocks',this)">📊 Stocks</button>
     <button class="filter-tab" onclick="setFilter('crypto',this)">🪙 Crypto</button>
     <button class="filter-tab" onclick="setFilter('commodities',this)">🥇 Commodities</button>
+    <button class="filter-tab" onclick="setFilter('cash',this)">💶 Cash</button>
     <div class="filter-spacer"></div>
     <button class="add-btn" onclick="openModal()">+ Add position</button>
   </div>
@@ -256,31 +258,36 @@ tbody td:not(:first-child){text-align:right}
     <h3 id="modalTitle">Add position</h3>
     <div class="field">
       <label>Asset type</label>
-      <select id="fType">
+      <select id="fType" onchange="toggleCash()">
         <option value="stocks">📊 Stocks</option>
         <option value="crypto">🪙 Crypto</option>
         <option value="commodities">🥇 Commodities</option>
+        <option value="cash">💶 Cash</option>
       </select>
     </div>
     <div class="field">
-      <label>Name (e.g. Apple, Bitcoin, Gold)</label>
+      <label id="lblName">Name (e.g. Apple, Bitcoin, Gold)</label>
       <input type="text" id="fName" placeholder="Apple">
     </div>
-    <div class="field">
+    <div class="field" id="rowTicker">
       <label>Ticker / symbol (e.g. AAPL, BTC, GC=F)</label>
       <input type="text" id="fTicker" placeholder="AAPL" style="text-transform:uppercase">
     </div>
-    <div class="field">
+    <div class="field" id="rowShares">
       <label>Number of shares / units</label>
       <input type="number" id="fShares" placeholder="10" min="0" step="any">
     </div>
-    <div class="field">
+    <div class="field" id="rowBuy">
       <label>Average buy price (€)</label>
       <input type="number" id="fBuy" placeholder="150.00" min="0" step="any">
     </div>
-    <div class="field">
+    <div class="field" id="rowCurrent">
       <label>Current price (€)</label>
       <input type="number" id="fCurrent" placeholder="175.00" min="0" step="any">
+    </div>
+    <div class="field" id="rowAmount" style="display:none">
+      <label>Amount (€)</label>
+      <input type="number" id="fAmount" placeholder="5000" min="0" step="any">
     </div>
     <div class="modal-actions">
       <button class="modal-cancel" onclick="closeModal()">Cancel</button>
@@ -355,24 +362,27 @@ function render(){
       const pnl = value - invested;
       const pct = invested > 0 ? (pnl / invested) * 100 : 0;
       const cls = pnl >= 0 ? 'pos' : 'neg';
-      const typeLabel = {stocks:'Stocks',crypto:'Crypto',commodities:'Commodities'}[p.type] || p.type;
+      const typeLabel = {stocks:'Stocks',crypto:'Crypto',commodities:'Commodities',cash:'Cash'}[p.type] || p.type;
+      const isCash = p.type === 'cash';
       const typeCls = 'type-'+p.type;
       return `<tr>
         <td><div class="asset-name">${esc(p.name)}</div><div class="asset-ticker">${esc(p.ticker)}</div></td>
         <td><span class="asset-type ${typeCls}">${typeLabel}</span></td>
-        <td>${p.shares}</td>
-        <td>${fmt(p.buy)}</td>
-        <td>
+        <td>${isCash ? '—' : p.shares}</td>
+        <td>${isCash ? '—' : fmt(p.buy)}</td>
+        <td>${isCash ? '—' : `
           <input type="number" value="${p.current}" min="0" step="any"
             style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--fg);font-family:inherit;font-size:12px;padding:4px 8px;width:90px;text-align:right;outline:none;"
             onchange="updatePrice('${p.id}',this.value)"
             onfocus="this.style.borderColor='var(--accent2)'"
-            onblur="this.style.borderColor='var(--border)'">
+            onblur="this.style.borderColor='var(--border)'">`}
         </td>
-        <td>${fmt(invested)}</td>
-        <td>${fmt(value)}</td>
-        <td class="${cls}">${pnl>=0?'+':''}${fmt(pnl)}</td>
-        <td class="${cls}">${fmtPct(pct)}</td>
+        <td>${isCash ? '—' : fmt(invested)}</td>
+        <td>${isCash ? `<input type="number" value="${p.shares}" min="0" step="any"
+            style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--fg);font-family:inherit;font-size:12px;padding:4px 8px;width:100px;text-align:right;outline:none;"
+            onchange="updateAmount('${p.id}',this.value)">` : fmt(value)}</td>
+        <td class="${cls}">${isCash ? '—' : (pnl>=0?'+':'')+fmt(pnl)}</td>
+        <td class="${cls}">${isCash ? '—' : fmtPct(pct)}</td>
         <td><button class="del-btn" onclick="deletePosition('${p.id}')" title="Remove">✕</button></td>
       </tr>`;
     }).join('');
@@ -383,7 +393,8 @@ function render(){
   const totalInv = all.reduce((s,p)=>s+p.shares*p.buy,0);
   const totalVal = all.reduce((s,p)=>s+p.shares*p.current,0);
   const totalPnl = totalVal - totalInv;
-  const totalPct = totalInv > 0 ? (totalPnl/totalInv)*100 : 0;
+  const nonCashInv = all.filter(p=>p.type!=='cash').reduce((s,p)=>s+p.shares*p.buy,0);
+  const totalPct = nonCashInv > 0 ? (totalPnl/nonCashInv)*100 : 0;
 
   document.getElementById('totalInvested').textContent = fmt(totalInv);
   document.getElementById('totalValue').textContent = fmt(totalVal);
@@ -398,9 +409,9 @@ function render(){
 }
 
 function renderAlloc(all){
-  const types = ['stocks','crypto','commodities'];
-  const labels = ['Stocks','Crypto','Commodities'];
-  const colors = ['#74B4E8','#A47BE8','#E8A47B'];
+  const types = ['stocks','crypto','commodities','cash'];
+  const labels = ['Stocks','Crypto','Commodities','Cash'];
+  const colors = ['#74B4E8','#A47BE8','#E8A47B','#5FCB9A'];
   const values = types.map(t => all.filter(p=>p.type===t).reduce((s,p)=>s+p.shares*p.current,0));
   const total = values.reduce((a,b)=>a+b,0);
 
@@ -427,8 +438,8 @@ function renderAlloc(all){
     data: {
       labels,
       datasets:[{
-        data: total>0 ? values : [1,1,1],
-        backgroundColor: total>0 ? colors : ['#2B3656','#2B3656','#2B3656'],
+        data: total>0 ? values : [1,1,1,1],
+        backgroundColor: total>0 ? colors : ['#2B3656','#2B3656','#2B3656','#2B3656'],
         borderColor: '#0F1626',
         borderWidth: 3,
         hoverOffset: 6
@@ -453,6 +464,19 @@ function updatePrice(id, val){
   if(p){ p.current = parseFloat(val)||0; saveData(); render(); }
 }
 
+function updateAmount(id, val){
+  const p = positions.find(x=>x.id===id);
+  if(p){ p.shares = parseFloat(val)||0; saveData(); render(); }
+}
+
+function toggleCash(){
+  const c = document.getElementById('fType').value === 'cash';
+  ['rowTicker','rowShares','rowBuy','rowCurrent'].forEach(i=>document.getElementById(i).style.display = c?'none':'');
+  document.getElementById('rowAmount').style.display = c?'':'none';
+  document.getElementById('lblName').textContent = c ? 'Name (e.g. Savings account, Broker cash)' : 'Name (e.g. Apple, Bitcoin, Gold)';
+  document.getElementById('fName').placeholder = c ? 'Savings account' : 'Apple';
+}
+
 function deletePosition(id){
   positions = positions.filter(x=>x.id!==id);
   saveData(); render();
@@ -471,6 +495,7 @@ function openModal(id){
       document.getElementById('fShares').value = p.shares;
       document.getElementById('fBuy').value = p.buy;
       document.getElementById('fCurrent').value = p.current;
+      document.getElementById('fAmount').value = p.type==='cash' ? p.shares : '';
     }
   } else {
     document.getElementById('fType').value='stocks';
@@ -479,7 +504,9 @@ function openModal(id){
     document.getElementById('fShares').value='';
     document.getElementById('fBuy').value='';
     document.getElementById('fCurrent').value='';
+    document.getElementById('fAmount').value='';
   }
+  toggleCash();
   document.getElementById('modalBg').classList.add('open');
   setTimeout(()=>document.getElementById('fName').focus(),100);
 }
@@ -490,10 +517,11 @@ function closeModalOutside(e){ if(e.target===document.getElementById('modalBg'))
 function savePosition(){
   const name = document.getElementById('fName').value.trim();
   const ticker = document.getElementById('fTicker').value.trim().toUpperCase();
-  const shares = parseFloat(document.getElementById('fShares').value);
-  const buy = parseFloat(document.getElementById('fBuy').value);
-  const current = parseFloat(document.getElementById('fCurrent').value);
   const type = document.getElementById('fType').value;
+  let shares = parseFloat(document.getElementById('fShares').value);
+  let buy = parseFloat(document.getElementById('fBuy').value);
+  let current = parseFloat(document.getElementById('fCurrent').value);
+  if(type === 'cash'){ shares = parseFloat(document.getElementById('fAmount').value); buy = 1; current = 1; }
 
   if(!name || isNaN(shares) || isNaN(buy) || isNaN(current)){
     alert('Please fill in all fields.'); return;
@@ -508,32 +536,6 @@ function savePosition(){
 
   saveData(); render(); closeModal();
 }
-</script>
-<script>
-/* Early bird: eindigt vrijdag 8 januari 2027 om 23:59 (NL-tijd). Daarna automatisch normale prijs. */
-(function(){
-  var END = new Date('2027-01-08T23:59:59+01:00').getTime();
-  function apply(active){
-    document.querySelectorAll('[data-eb="on"]').forEach(function(e){ e.hidden = !active; });
-    document.querySelectorAll('[data-eb="off"]').forEach(function(e){ e.hidden = active; });
-  }
-  function pad(n){ return String(n).padStart(2,'0'); }
-  function tick(){
-    var left = END - Date.now();
-    var active = left > 0;
-    apply(active);
-    var cd = document.getElementById('ebCountdown');
-    if(cd && active){
-      var s = Math.floor(left/1000);
-      var d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
-      cd.innerHTML = [[d,'days'],[h,'hrs'],[m,'min'],[sec,'sec']].map(function(x){
-        return '<div class="eb-box"><span>'+pad(x[0])+'</span><small>'+x[1]+'</small></div>';
-      }).join('');
-    }
-    if(active) setTimeout(tick, 1000);
-  }
-  tick();
-})();
 </script>
 </body>
 </html>

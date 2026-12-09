@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 
 /* Nav */
 .nav{background:#fff;border-bottom:1px solid #E0E0E0;padding:0 max(20px,env(safe-area-inset-left,0px))}
-.nav-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:6px;overflow-x:visible;white-space:nowrap;flex-wrap:wrap;min-height:52px;padding:4px 0;height:auto}
+.nav-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:48px;padding:4px 0}
 .nav-brand{font-family:'Lora',Georgia,serif;font-size:14px;font-weight:700;color:#1B4332;margin-right:8px;flex-shrink:0}
 .nav a{color:#4B4B55;text-decoration:none;font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
 .nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 /* Tools grid */
 .page{max-width:960px;margin:0 auto;padding:48px max(20px,env(safe-area-inset-left,0px)) 60px}
 .section-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3);margin-bottom:20px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}@media(max-width:900px){.tools{grid-template-columns:repeat(2,1fr)}}@media(max-width:500px){.tools{grid-template-columns:1fr}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 
 .tool-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;transition:box-shadow .2s,transform .2s}
 .tool-card:hover{box-shadow:0 4px 24px rgba(0,0,0,0.10);transform:translateY(-2px)}
@@ -82,20 +82,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .feedback-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1A1200;text-decoration:none;font-size:13px;font-weight:700;padding:10px 20px;border-radius:8px;transition:opacity .15s;white-space:nowrap}
 .feedback-btn:hover{opacity:.88}
 
-
-/* Early bird banner */
-.eb-banner{background:linear-gradient(90deg,#2A2010,#3A2E10);border-bottom:1px solid var(--gold);padding:14px max(20px,env(safe-area-inset-left,0px))}
-.eb-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.eb-text{min-width:0;flex:1 1 300px}
-.eb-title{font-size:15px;font-weight:700;color:var(--gold)}
-.eb-sub{font-size:12px;color:var(--fg2);margin-top:2px}
-.eb-count{display:flex;gap:8px}
-.eb-box{background:var(--bg);border:1px solid #3A2E10;border-radius:8px;padding:6px 10px;min-width:54px;text-align:center}
-.eb-box span{display:block;font-size:20px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.2}
-.eb-box small{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)}
-.eb-cta{background:var(--gold);color:#1A1200;text-decoration:none;font-size:13px;font-weight:700;padding:10px 18px;border-radius:8px;white-space:nowrap}
-.eb-cta:hover{opacity:.88}
-
 /* Pricing */
 .pricing-section{max-width:960px;margin:0 auto;padding:48px max(20px,env(safe-area-inset-left,0px)) 0}
 .pricing-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
@@ -105,7 +91,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .pricing-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3)}
 .pricing-price{font-size:36px;font-weight:700;color:var(--fg);line-height:1}
 .pricing-price span{font-size:14px;font-weight:400;color:var(--fg2)}
-.pricing-old{font-size:18px;font-weight:500;color:var(--fg3);text-decoration:line-through;margin-left:8px}
 .pricing-saving{font-size:12px;color:var(--accent2);font-weight:600}
 .pricing-perks{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
 .pricing-perks li{font-size:13px;color:var(--fg2);display:flex;align-items:flex-start;gap:8px}
@@ -124,28 +109,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
   <div class="nav-inner">
     <span class="nav-brand">Macro Investing — Gertjan</span>
     <a href="index.html" class="active">Home</a>
-    <a href="macro-dashboard.html">Dashboard</a>
+    <a href="macro-dashboard.html">Macro Dashboard</a>
     <a href="checklist.html">Checklist</a>
-    <a href="dcf-calculator.html">Calculator</a>
     <a href="articles.html">Macro Articles</a>
     <a href="portfolio.html">Portfolio</a>
     <a href="tracker.html">My Tracker</a>
-    <a href="#pricing">Pricing</a>
   </div>
 </nav>
-
-<!-- Early bird banner -->
-<div class="eb-banner" data-eb="on">
-  <div class="eb-inner">
-    <div class="eb-text">
-      <div class="eb-title">🚀 Early bird: 50% off yearly membership — €75 instead of €149</div>
-      <div class="eb-sub">Offer ends Friday 8 January at 23:59.</div>
-    </div>
-    <div class="eb-count" id="ebCountdown"></div>
-    <a class="eb-cta" href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">Claim early bird</a>
-  </div>
-</div>
-
 
 <div class="hero">
   <div class="hero-inner">
@@ -174,17 +144,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
         <span class="tag free">Beginners</span>
       </div>
       <div class="tool-cta">Open checklist</div>
-    </a>
-
-    <a class="tool-card" href="dcf-calculator.html">
-      <div class="tool-icon">📊</div>
-      <div class="tool-title">DCF Calculator</div>
-      <div class="tool-desc">Calculate the intrinsic value of any stock in 3 scenarios. Includes pre-filled data for the 25 largest US companies (premium).</div>
-      <div class="tool-tags">
-        <span class="tag free">Free (1 company)</span>
-        <span class="tag premium">⭐ Premium — all 25</span>
-      </div>
-      <div class="tool-cta">Open calculator</div>
     </a>
 
     <a class="tool-card" href="portfolio-guide.html">
@@ -264,7 +223,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
       <div class="pricing-label">Monthly</div>
       <div class="pricing-price">€24<span>,99 / mo</span></div>
       <ul class="pricing-perks">
-        <li>All premium tools (DCF, Portfolio Guide)</li>
+        <li>All premium tools</li>
         <li>Full access to Macro Articles</li>
         <li>Cancel anytime</li>
       </ul>
@@ -272,14 +231,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
     </div>
 
     <div class="pricing-card featured">
-      <div class="pricing-badge"><span data-eb="on">Early bird · 50% off</span><span data-eb="off" hidden>Best value</span></div>
+      <div class="pricing-badge">Best value</div>
       <div class="pricing-label">Yearly</div>
-      <div class="pricing-price" data-eb="on">€75<span> / yr</span><span class="pricing-old">€149</span></div>
-      <div class="pricing-price" data-eb="off" hidden>€149<span> / yr</span></div>
-      <div class="pricing-saving" data-eb="on">Early bird until 8 Jan: 50% off — save €225 vs monthly</div>
-      <div class="pricing-saving" data-eb="off" hidden>Save €151 vs monthly</div>
+      <div class="pricing-price">€149<span> / yr</span></div>
+      <div class="pricing-saving">Save €151 vs monthly</div>
       <ul class="pricing-perks">
-        <li>All premium tools (DCF, Portfolio Guide)</li>
+        <li>All premium tools</li>
         <li>Full access to Macro Articles</li>
         <li>Priority support via inbox</li>
       </ul>
@@ -314,31 +271,5 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
   © 2026 <a href="https://macrogertjan.substack.com" target="_blank" rel="noopener">Macro Investing — Gertjan</a> · Not financial advice · Educational purposes only
 </div>
 
-<script>
-/* Early bird: eindigt vrijdag 8 januari 2027 om 23:59 (NL-tijd). Daarna automatisch normale prijs. */
-(function(){
-  var END = new Date('2027-01-08T23:59:59+01:00').getTime();
-  function apply(active){
-    document.querySelectorAll('[data-eb="on"]').forEach(function(e){ e.hidden = !active; });
-    document.querySelectorAll('[data-eb="off"]').forEach(function(e){ e.hidden = active; });
-  }
-  function pad(n){ return String(n).padStart(2,'0'); }
-  function tick(){
-    var left = END - Date.now();
-    var active = left > 0;
-    apply(active);
-    var cd = document.getElementById('ebCountdown');
-    if(cd && active){
-      var s = Math.floor(left/1000);
-      var d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
-      cd.innerHTML = [[d,'days'],[h,'hrs'],[m,'min'],[sec,'sec']].map(function(x){
-        return '<div class="eb-box"><span>'+pad(x[0])+'</span><small>'+x[1]+'</small></div>';
-      }).join('');
-    }
-    if(active) setTimeout(tick, 1000);
-  }
-  tick();
-})();
-</script>
 </body>
 </html>
