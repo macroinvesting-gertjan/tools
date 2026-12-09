@@ -60,6 +60,17 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .alloc-title{font-size:13px;font-weight:700;color:var(--fg2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em}
 .alloc-bar-wrap{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--border)}
 .alloc-seg{height:100%;transition:width .6s ease}
+.alloc-flex{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.alloc-donut{position:relative;width:200px;height:200px;flex-shrink:0;margin:0 auto}
+.alloc-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.alloc-center-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)}
+.alloc-center-val{font-size:17px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.alloc-rows{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.alloc-row{display:flex;align-items:center;gap:10px;font-size:13px}
+.alloc-row .alloc-dot{width:12px;height:12px;border-radius:3px}
+.alloc-row .nm{flex:1;color:var(--fg2)}
+.alloc-row .vl{font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.alloc-row .pc{min-width:48px;text-align:right;color:var(--fg3);font-variant-numeric:tabular-nums}
 .alloc-legend{display:flex;flex-wrap:wrap;gap:12px}
 .alloc-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2)}
 .alloc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
@@ -182,6 +193,20 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
     <button class="refresh-btn" onclick="loadPrices()">↻ Refresh</button>
   </div>
 
+  <div class="alloc-section">
+    <div class="alloc-title">Portfolio allocation</div>
+    <div class="alloc-flex">
+      <div class="alloc-donut">
+        <canvas id="allocChart" width="200" height="200"></canvas>
+        <div class="alloc-center">
+          <div class="alloc-center-lbl">Total</div>
+          <div class="alloc-center-val" id="allocTotal">—</div>
+        </div>
+      </div>
+      <div class="alloc-rows" id="allocRows"></div>
+    </div>
+  </div>
+
   <div class="summary-grid">
     <div class="sum-card">
       <div class="sum-label">Total value</div>
@@ -207,22 +232,6 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
       <div class="sum-label">Cash</div>
       <div class="sum-value" style="color:var(--fg2)" id="sumCash">—</div>
       <div class="sum-sub">manually tracked</div>
-    </div>
-  </div>
-
-  <div class="alloc-section">
-    <div class="alloc-title">Allocation</div>
-    <div class="alloc-bar-wrap" id="allocBar">
-      <div class="alloc-seg" id="allocStocks"      style="width:0%;background:#74C69D"></div>
-      <div class="alloc-seg" id="allocCommodities" style="width:0%;background:#D9A93A"></div>
-      <div class="alloc-seg" id="allocCrypto"      style="width:0%;background:#818CF8"></div>
-      <div class="alloc-seg" id="allocCash"        style="width:0%;background:#3D4A66"></div>
-    </div>
-    <div class="alloc-legend">
-      <div class="alloc-item"><div class="alloc-dot" style="background:#74C69D"></div><span id="legStocks">Stocks —</span></div>
-      <div class="alloc-item"><div class="alloc-dot" style="background:#D9A93A"></div><span id="legCommodities">Commodities —</span></div>
-      <div class="alloc-item"><div class="alloc-dot" style="background:#818CF8"></div><span id="legCrypto">Crypto —</span></div>
-      <div class="alloc-item"><div class="alloc-dot" style="background:#3D4A66"></div><span id="legCash">Cash —</span></div>
     </div>
   </div>
 
@@ -677,6 +686,40 @@ function renderTable(){
 }
 
 // ─── RENDER SUMMARY CARDS ─────────────────────────────────────────────
+var allocChart = null;
+function renderAllocChart(totals, grand){
+  var cats = [
+    {k:'stocks',      label:'Stocks',      color:'#74C69D', v:totals.stocks},
+    {k:'commodities', label:'Commodities', color:'#D9A93A', v:totals.commodities},
+    {k:'crypto',      label:'Crypto',      color:'#818CF8', v:totals.crypto},
+    {k:'cash',        label:'Cash',        color:'#3D4A66', v:CASH}
+  ];
+  document.getElementById('allocTotal').textContent = fmt(grand);
+  document.getElementById('allocRows').innerHTML = cats.map(function(c){
+    var pc = grand ? (c.v/grand*100) : 0;
+    return '<div class="alloc-row"><div class="alloc-dot" style="background:'+c.color+'"></div>'
+      + '<span class="nm">'+c.label+'</span><span class="vl">'+fmt(c.v)+'</span>'
+      + '<span class="pc">'+pc.toFixed(1)+'%</span></div>';
+  }).join('');
+  if(typeof Chart === 'undefined') return;
+  var data = cats.map(function(c){ return c.v; });
+  if(allocChart){
+    allocChart.data.datasets[0].data = data;
+    allocChart.update();
+    return;
+  }
+  allocChart = new Chart(document.getElementById('allocChart').getContext('2d'), {
+    type:'doughnut',
+    data:{ labels:cats.map(function(c){return c.label;}),
+      datasets:[{ data:data, backgroundColor:cats.map(function(c){return c.color;}),
+        borderColor:'#17213A', borderWidth:3, hoverOffset:6 }] },
+    options:{ cutout:'72%', animation:{duration:400},
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:function(ctx){
+        var pc = grand ? (ctx.raw/grand*100).toFixed(1) : '0.0';
+        return ' '+fmt(ctx.raw)+' ('+pc+'%)'; } } } } }
+  });
+}
+
 function renderSummary(){
   var totals = {stocks:0, commodities:0, crypto:0};
   positions.forEach(function(p){ if(totals[p.sector]!==undefined) totals[p.sector] += p._value||0; });
@@ -695,15 +738,7 @@ function renderSummary(){
   document.getElementById('sumCommoditiesPct').textContent = pct(totals.commodities).toFixed(1)+'% of portfolio';
   document.getElementById('sumCryptoPct').textContent      = pct(totals.crypto).toFixed(1)+'% of portfolio';
 
-  document.getElementById('allocStocks').style.width      = pct(totals.stocks)+'%';
-  document.getElementById('allocCommodities').style.width = pct(totals.commodities)+'%';
-  document.getElementById('allocCrypto').style.width      = pct(totals.crypto)+'%';
-  document.getElementById('allocCash').style.width        = pct(CASH)+'%';
-
-  document.getElementById('legStocks').textContent      = 'Stocks '      + pct(totals.stocks).toFixed(1)+'%';
-  document.getElementById('legCommodities').textContent = 'Commodities ' + pct(totals.commodities).toFixed(1)+'%';
-  document.getElementById('legCrypto').textContent      = 'Crypto '      + pct(totals.crypto).toFixed(1)+'%';
-  document.getElementById('legCash').textContent        = 'Cash '        + pct(CASH).toFixed(1)+'%';
+  renderAllocChart(totals, grand);
 
   return grand;
 }
