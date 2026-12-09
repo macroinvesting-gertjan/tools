@@ -56,6 +56,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .loading-shimmer{background:linear-gradient(90deg,var(--bg2) 25%,var(--bg3) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:4px;height:28px;width:80%}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.subnav a{font-size:12px;font-weight:600;color:var(--fg2);text-decoration:none;border:1px solid var(--border);border-radius:20px;padding:5px 14px;transition:all .15s}
+.subnav a:hover{border-color:var(--gold);color:var(--gold)}
+.subnav a.active{background:var(--gold);border-color:var(--gold);color:#1A1200}
 .alloc-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:24px}
 .alloc-title{font-size:13px;font-weight:700;color:var(--fg2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em}
 .alloc-bar-wrap{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--border)}
@@ -171,6 +175,7 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
     <a href="dcf-calculator.html">Calculator</a>
     <a href="articles.html">Macro Articles</a>
     <a href="portfolio.html" class="active">Portfolio</a>
+    <a href="tracker.html">My Tracker</a>
   </div>
 </nav>
 
@@ -187,6 +192,11 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
 </div>
 
 <div class="page">
+
+  <div class="subnav">
+    <a href="portfolio.html" class="active">Live portfolio</a>
+    <a href="portfolio-benchmark.html">Benchmark vs S&amp;P 500</a>
+  </div>
 
   <div class="status-bar">
     <span id="statusMsg">⏳ Fetching prices…</span>
