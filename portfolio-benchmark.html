@@ -6,6 +6,7 @@
 <title>Benchmark vs S&amp;P 500 — Macro Investing Gertjan</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="benchmark-data.js"></script>
 <style>
 :root{
   --bg:#0F1626;--bg2:#17213A;--bg3:#1A2744;--fg:#EDEBE3;--fg2:#A4ABBA;--fg3:#5A6378;
@@ -283,8 +284,7 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
 
 
 <script>
-// [maand, S&P 500 index, mijn portfolio index] — maandelijkse meetpunten
-var DATA = [["Aug 2023", 100, 100], ["Sep 2023", 95.12, 99.09], ["Oct 2023", 93.03, 105.74], ["Nov 2023", 101.33, 112.38], ["Dec 2023", 105.81, 117.11], ["Jan 2024", 107.5, 115.34], ["Feb 2024", 113.04, 136.43], ["Mar 2024", 116.55, 152.3], ["Apr 2024", 111.69, 147.2], ["May 2024", 117.06, 155.85], ["Jun 2024", 121.12, 147.36], ["Jul 2024", 122.49, 149.17], ["Aug 2024", 125.29, 140.58], ["Sep 2024", 127.82, 148.58], ["Oct 2024", 126.55, 165.18], ["Nov 2024", 133.81, 187.23], ["Dec 2024", 130.48, 183.39], ["Jan 2025", 133.98, 201.5], ["Feb 2025", 132.1, 177.04], ["Mar 2025", 124.49, 173.63], ["Apr 2025", 123.54, 174.81], ["May 2025", 131.14, 183.38], ["Jun 2025", 137.64, 186.53], ["Jul 2025", 140.62, 199.34], ["Aug 2025", 143.3, 202.45], ["Sep 2025", 148.36, 227.76], ["Oct 2025", 151.73, 228], ["Nov 2025", 151.93, 242.44], ["Dec 2025", 151.84, 272.11], ["Jan 2026", 153.93, 321.45], ["Feb 2026", 152.6, 304.32], ["Mar 2026", 144.81, 299.31], ["Apr 2026", 159.92, 288.47], ["May 2026", 168.15, 288.59], ["Jun 2026", 166.35, 263.06], ["Jul 2026", 166.15, 273.91], ["Aug 2026", 170.5, 273.91], ["Sep 2026", 169.72, 267.82], ["Oct 2026", 168.15, 264.43], ["Nov 2026", 162.93, 255.39]];
+// DATA komt uit benchmark-data.js (daar één keer per maand een regel toevoegen)
 // Aantal maanden waarover het jaarrendement (CAGR) wordt berekend.
 // 40 = aantal maandpunten (3,33 jaar). Alleen de 39 tussenliggende maanden: zet op 39.
 var PERIODS = 40;
