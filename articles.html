@@ -18,9 +18,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 
 /* Nav */
 .nav{background:#0A1020;padding:0 max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--border)}
-.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:48px;overflow-x:auto;white-space:nowrap}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;overflow-x:visible;white-space:nowrap;flex-wrap:wrap;min-height:48px;padding:4px 0;height:auto}
 .nav-brand{font-family:'Lora',Georgia,serif;font-size:14px;font-weight:700;color:#fff;margin-right:10px;flex-shrink:0}
-.nav a{color:rgba(255,255,255,0.55);text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
+.nav a{color:rgba(255,255,255,0.55);text-decoration:none;font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
 .nav a:hover,.nav a.active{background:rgba(255,255,255,0.10);color:#fff}
 
 /* Hero */
@@ -86,10 +86,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
   <div class="nav-inner">
     <span class="nav-brand">Macro Investing — Gertjan</span>
     <a href="index.html">Home</a>
-    <a href="macro-dashboard.html">Macro Dashboard</a>
+    <a href="macro-dashboard.html">Dashboard</a>
     <a href="checklist.html">Checklist</a>
-    <a href="dcf-calculator.html">DCF Calculator</a>
+    <a href="dcf-calculator.html">Calculator</a>
     <a href="articles.html" class="active">Macro Articles</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="tracker.html">My Tracker</a>
   </div>
 </nav>
 

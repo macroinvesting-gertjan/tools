@@ -18,9 +18,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 
 /* Nav */
 .nav{background:#fff;border-bottom:1px solid #2B3656;padding:0 max(20px,env(safe-area-inset-left,0px))}
-.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;height:48px;overflow-x:auto;white-space:nowrap}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;overflow-x:visible;white-space:nowrap;flex-wrap:wrap;min-height:48px;padding:4px 0;height:auto}
 .nav-brand{font-family:'Lora',Georgia,serif;font-size:14px;font-weight:700;color:#1B4332;margin-right:10px;flex-shrink:0}
-.nav a{color:#4B4B55;text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
+.nav a{color:#4B4B55;text-decoration:none;font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px;flex-shrink:0;transition:background .15s,color .15s}
 .nav a:hover,.nav a.active{background:#F0F0F0;color:#1B4332}
 
 /* Brand bar */
@@ -55,6 +55,25 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .fed-history{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .fed-dot{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--fg2);font-variant-numeric:tabular-nums}
 .fed-dot strong{color:var(--fg);display:block;font-size:12px}
+
+/* FOMC projections + calendar */
+.proj-card,.cal-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:24px}
+.proj-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;min-width:520px}
+.proj-table th{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);text-align:right;padding:6px 8px 8px;border-bottom:2px solid var(--border)}
+.proj-table th:first-child,.proj-table td:first-child{text-align:left}
+.proj-table td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:right;color:var(--fg);font-weight:700;vertical-align:top}
+.proj-table td:first-child{color:var(--fg2);font-weight:600}
+.proj-table tr:last-child td{border-bottom:none}
+.proj-table small{display:block;font-size:10px;font-weight:400;color:var(--fg3)}
+.proj-table tr.proj-hl td{background:var(--goldlt)}
+.proj-table tr.proj-hl td:first-child{color:var(--gold)}
+.proj-note{font-size:11px;color:var(--fg3);line-height:1.6;margin-top:12px}
+.cal-chips{display:flex;gap:8px;flex-wrap:wrap}
+.cal-chip{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.cal-chip strong{color:var(--fg);display:block;font-size:12px}
+.cal-chip.next{background:var(--goldlt);border-color:var(--gold);color:var(--gold)}
+.cal-chip.next strong{color:var(--gold)}
+.cal-chip.past{opacity:.45}
 
 /* Widget grid */
 .widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
@@ -91,11 +110,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
   <div class="nav-inner">
     <span class="nav-brand">Macro Investing — Gertjan</span>
     <a href="index.html">Home</a>
-    <a href="macro-dashboard.html" class="active">Macro Dashboard</a>
+    <a href="macro-dashboard.html" class="active">Dashboard</a>
     <a href="checklist.html">Checklist</a>
-    <a href="dcf-calculator.html">DCF Calculator</a>
+    <a href="dcf-calculator.html">Calculator</a>
     <a href="articles.html">Macro Articles</a>
     <a href="portfolio.html">Portfolio</a>
+    <a href="tracker.html">My Tracker</a>
   </div>
 </nav>
 
@@ -143,19 +163,45 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
   <!-- Fed Funds Rate -->
   <div class="section-label">Federal Reserve — Policy Rate</div>
   <div class="fed-card">
-    <div class="fed-rate">4.50%</div>
+    <div class="fed-rate">4.25%</div>
     <div class="fed-info">
-      <h3>Fed Funds Rate (target range: 4.25–4.50%)</h3>
-      <p>The Federal Reserve held rates steady at its November 2024 meeting. Rate cuts are on hold as the Fed monitors inflation progress. The current cycle saw rates peak at 5.25–5.50% in mid-2023.</p>
-      <div class="fed-next">📅 Next FOMC meeting: January 28–29, 2025</div>
+      <h3>Fed Funds Rate (target range: 4.00–4.25%)</h3>
+      <p>The Federal Reserve raised rates by 0.25 percentage points at its 8–9 December 2026 meeting (12–0 vote), its second hike of the year after September. Inflation is still above target. In the new projections the median FOMC participant sees the policy rate about half a point higher by the end of 2027 (4.6% midpoint), before cuts in 2028 and 2029.</p>
+      <div class="fed-next" id="fedNext">📅 Next FOMC meeting: January 26–27, 2027</div>
       <div class="fed-history">
-        <div class="fed-dot"><strong>Peak</strong>5.25–5.50%</div>
-        <div class="fed-dot"><strong>Sep 2024</strong>−0.50% cut</div>
-        <div class="fed-dot"><strong>Nov 2024</strong>−0.25% cut</div>
-        <div class="fed-dot"><strong>Dec 2024</strong>−0.25% cut</div>
-        <div class="fed-dot"><strong>Current</strong>4.25–4.50%</div>
+        <div class="fed-dot"><strong>Peak 2023–24</strong>5.25–5.50%</div>
+        <div class="fed-dot"><strong>Dec 2025</strong>−0.25% cut</div>
+        <div class="fed-dot"><strong>Sep 2026</strong>+0.25% hike</div>
+        <div class="fed-dot"><strong>Dec 2026</strong>+0.25% hike</div>
+        <div class="fed-dot"><strong>Current</strong>4.00–4.25%</div>
       </div>
     </div>
+  </div>
+
+  <!-- FOMC projections -->
+  <div class="section-label">FOMC projections — December 2026 (median)</div>
+  <div class="proj-card">
+    <div style="overflow-x:auto">
+      <table class="proj-table">
+        <thead>
+          <tr><th>Variable</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>Longer run</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Real GDP growth</td><td>2.9<small>Sep 2.3</small></td><td>2.5<small>Sep 2.4</small></td><td>2.2<small>Sep 2.2</small></td><td>2.3<small>Sep 2.1</small></td><td>2.2<small>Sep 2.0</small></td></tr>
+          <tr><td>Unemployment rate</td><td>4.1<small>Sep 4.1</small></td><td>4.2<small>Sep 4.1</small></td><td>4.2<small>Sep 4.1</small></td><td>4.2<small>Sep 4.1</small></td><td>4.2<small>Sep 4.2</small></td></tr>
+          <tr><td>PCE inflation</td><td>3.7<small>Sep 3.7</small></td><td>2.4<small>Sep 2.3</small></td><td>2.2<small>Sep 2.1</small></td><td>2.0<small>Sep 2.0</small></td><td>2.0<small>Sep 2.0</small></td></tr>
+          <tr><td>Core PCE inflation</td><td>3.3<small>Sep 3.4</small></td><td>2.7<small>Sep 2.5</small></td><td>2.3<small>Sep 2.2</small></td><td>2.0<small>Sep 2.0</small></td><td>—</td></tr>
+          <tr class="proj-hl"><td>Federal funds rate</td><td>4.1<small>Sep 4.1</small></td><td>4.6<small>Sep 4.1</small></td><td>4.1<small>Sep 3.9</small></td><td>3.6<small>Sep 3.6</small></td><td>3.4<small>Sep 3.2</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="proj-note">Source: Federal Reserve, Summary of Economic Projections, 9 December 2026. All values in percent. GDP and inflation are Q4-over-Q4 changes, unemployment is the Q4 average, and the federal funds rate is the midpoint of the target range at year end. Longer-run core PCE is not collected.</div>
+  </div>
+
+  <!-- FOMC calendar 2027 -->
+  <div class="section-label">FOMC meeting calendar — 2027</div>
+  <div class="cal-card">
+    <div class="cal-chips" id="fomcCal"></div>
   </div>
 
   <!-- Mini widgets: Gold, Silver, Oil -->
@@ -317,7 +363,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
   </div>
 
   <div class="disclaimer">
-    <strong>Data via TradingView.</strong> Prices are live market data and may be delayed by up to 15 minutes depending on the exchange. The Fed Funds Rate section is updated manually when the FOMC meets. This dashboard is for informational purposes only — not investment advice.
+    <strong>Data via TradingView.</strong> Prices are live market data and may be delayed by up to 15 minutes depending on the exchange. The Fed Funds Rate and FOMC projections are updated manually after each FOMC meeting (last update: 9 December 2026). This dashboard is for informational purposes only — not investment advice.
   </div>
 
   <div class="footer">
@@ -335,5 +381,38 @@ function toggleTheme(){
 }
 </script>
 
+<script>
+// FOMC-kalender 2027 (bron: federalreserve.gov). Volgende vergadering wordt automatisch bepaald.
+(function(){
+  var MEET = [
+    ['2027-01-26','2027-01-27','January 26–27'],
+    ['2027-03-16','2027-03-17','March 16–17'],
+    ['2027-04-27','2027-04-28','April 27–28'],
+    ['2027-06-08','2027-06-09','June 8–9'],
+    ['2027-07-27','2027-07-28','July 27–28'],
+    ['2027-09-14','2027-09-15','September 14–15'],
+    ['2027-10-26','2027-10-27','October 26–27'],
+    ['2027-11-16','2027-11-17','November 16–17']
+  ];
+  var now = Date.now(), nextIdx = -1;
+  for(var i=0;i<MEET.length;i++){
+    if(new Date(MEET[i][1]+'T23:59:59').getTime() >= now){ nextIdx = i; break; }
+  }
+  var cal = document.getElementById('fomcCal');
+  if(cal){
+    cal.innerHTML = MEET.map(function(m,i){
+      var cls = i===nextIdx ? ' next' : (i<nextIdx || nextIdx===-1 ? ' past' : '');
+      var mon = m[2].split(' ')[0];
+      var days = m[2].slice(mon.length+1);
+      return '<div class="cal-chip'+cls+'"><strong>'+mon+'</strong>'+days+'</div>';
+    }).join('');
+  }
+  var el = document.getElementById('fedNext');
+  if(el){
+    if(nextIdx >= 0) el.textContent = '📅 Next FOMC meeting: ' + MEET[nextIdx][2] + ', 2027';
+    else el.textContent = '📅 Next FOMC meeting: see federalreserve.gov for the calendar';
+  }
+})();
+</script>
 </body>
 </html>
