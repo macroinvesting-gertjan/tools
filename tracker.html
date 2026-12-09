@@ -127,7 +127,7 @@ tbody td:not(:first-child){text-align:right}
     <p>Track your own stocks, crypto and commodities — premium members only.</p>
     <div class="lock-pills">
       <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--accent2)'" onmouseout="this.style.borderColor='var(--border)'">Monthly <strong style="color:var(--fg)">€24,99</strong></a>
-      <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--goldlt);border:1px solid #3A2E10;border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Yearly <strong style="color:var(--gold)">€149</strong> <span style="font-size:11px;color:var(--accent2)">best value</span></a>
+      <a href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener" style="background:var(--goldlt);border:1px solid #3A2E10;border-radius:8px;padding:8px 16px;font-size:13px;color:var(--fg2);text-decoration:none;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Yearly <strong style="color:var(--gold)"><span data-eb="on">€75</span><span data-eb="off" hidden>€149</span></strong> <s data-eb="on" style="font-size:11px;color:var(--fg3)">€149</s> <span data-eb="on" style="font-size:11px;color:var(--accent2)">early bird -50%</span><span data-eb="off" hidden style="font-size:11px;color:var(--accent2)">best value</span></a>
     </div>
     <input class="lock-input" type="password" id="pwInput" placeholder="Enter password" autocomplete="current-password">
     <button class="lock-btn" onclick="checkPw()">Unlock tracker</button>
@@ -508,6 +508,32 @@ function savePosition(){
 
   saveData(); render(); closeModal();
 }
+</script>
+<script>
+/* Early bird: eindigt vrijdag 8 januari 2027 om 23:59 (NL-tijd). Daarna automatisch normale prijs. */
+(function(){
+  var END = new Date('2027-01-08T23:59:59+01:00').getTime();
+  function apply(active){
+    document.querySelectorAll('[data-eb="on"]').forEach(function(e){ e.hidden = !active; });
+    document.querySelectorAll('[data-eb="off"]').forEach(function(e){ e.hidden = active; });
+  }
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    var left = END - Date.now();
+    var active = left > 0;
+    apply(active);
+    var cd = document.getElementById('ebCountdown');
+    if(cd && active){
+      var s = Math.floor(left/1000);
+      var d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
+      cd.innerHTML = [[d,'days'],[h,'hrs'],[m,'min'],[sec,'sec']].map(function(x){
+        return '<div class="eb-box"><span>'+pad(x[0])+'</span><small>'+x[1]+'</small></div>';
+      }).join('');
+    }
+    if(active) setTimeout(tick, 1000);
+  }
+  tick();
+})();
 </script>
 </body>
 </html>
