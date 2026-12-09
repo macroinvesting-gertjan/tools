@@ -23,6 +23,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line
 .top p{margin:0;font-size:16px;color:#E6E9F2}
 .by{margin-top:12px!important;font-size:13px!important;color:#E8D9A8!important}
 .eyebrow{display:inline-block;margin-bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(217,169,58,.15);border:1px solid rgba(217,169,58,.5);color:#E8D9A8;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:18px;min-height:44px;padding:10px 18px;border-radius:10px;background:var(--gold);color:#14213D;font-size:14px;font-weight:700;text-decoration:none}
+.dl:hover{filter:brightness(1.08)}
 .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#C9D0E0}
 .meta span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:7px;vertical-align:middle}
 .intro{margin:20px 0 0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;font-size:15px;color:var(--ink)}
@@ -69,6 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent}
 .btn:hover{border-color:var(--gold)}
+.cta hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#14213D}
 .btn.primary:hover{filter:brightness(1.08)}
 .fine{margin-top:18px;font-size:12.5px;color:var(--mute)}
@@ -95,6 +98,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line
   <h1>Your First Investment Checklist</h1>
   <p>25 checks to start investing calmly and avoid costly beginner mistakes</p>
   <div class="meta"><span>25 checks in 6 steps</span><span>About 5 minutes</span><span>Progress saved on this device</span></div>
+  <a class="dl" href="first-investment-checklist.pdf" download="First-Investment-Checklist.pdf"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></svg>Download as PDF</a>
 </div></header>
 
 <main class="wrap" style="padding:0 16px 40px">
@@ -155,9 +159,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line
   <div class="cta"><strong>Want to see how I apply this with real money?</strong>
     <p>I share my portfolio moves, with entry and exit prices, in my newsletter.</p>
     <div class="btns">
-      <a class="btn primary" href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">Subscribe to the newsletter</a>
+      <a class="btn" href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">Subscribe to the newsletter</a>
       <a class="btn" href="10-investing-mistakes.pdf" target="_blank" rel="noopener">Read: 10 investing mistakes</a>
-    </div></div>
+    </div>
+    <hr>
+    <strong>Ready for the full toolkit?</strong>
+    <p>Premium members get the Macro Dashboard, Portfolio, Investment Tracker and the Portfolio Builder Guide.</p>
+    <div class="btns"><a class="btn primary" href="index.html#pricing">Upgrade to premium</a></div></div>
   <p class="fine">This checklist is educational and based on what I do with my own money. It is not investment advice. Investing involves risk, and you can lose money.</p>
 </div>
 </main>
