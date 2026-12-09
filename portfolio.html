@@ -264,8 +264,8 @@ tbody td{padding:11px 12px;vertical-align:middle;white-space:nowrap}
   <!-- Live portfolio value chart -->
   <div class="chart-section">
     <div class="chart-header">
-      <div class="chart-title">📈 Portfolio value — today</div>
-      <div class="chart-meta" id="chartMeta">Updates every 15 min · <span id="chartStartTime">loading history...</span></div>
+      <div class="chart-title">📈 Portfolio value — last 24 hours</div>
+      <div class="chart-meta" id="chartMeta">Point every 15 min · <span id="chartStartTime">loading history...</span></div>
     </div>
     <div class="chart-wrap">
       <canvas id="valueChart"></canvas>
@@ -477,41 +477,52 @@ var chartValues = [];
 var valueChart  = null;
 var chartRefreshInterval = null;
 
+// Geschiedenis (uit Cloudflare KV) + het live punt, samen in één grafiek van de laatste 24 uur
+var histPoints = [];
+var liveValue  = null;
+
+function labelFor(d, now){
+  var label = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString() !== now.toDateString()){
+    label = d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) + ' ' + label;
+  }
+  return label;
+}
+
+function rebuildChart(){
+  var now = new Date();
+  var since = now.getTime() - 24*60*60*1000;
+  chartLabels.length = 0; chartValues.length = 0;
+  histPoints.forEach(function(pt){
+    if(pt.t >= since){ chartLabels.push(labelFor(new Date(pt.t), now)); chartValues.push(pt.v); }
+  });
+  if(liveValue !== null){
+    chartLabels.push(labelFor(now, now)); chartValues.push(Math.round(liveValue));
+  }
+  if(valueChart){
+    valueChart.data.datasets[0].pointRadius = chartValues.length > 40 ? 0 : (chartValues.length > 12 ? 2 : 3);
+    valueChart.update();
+  }
+  var n = chartValues.length;
+  document.getElementById('chartStartTime').textContent = n > 1
+    ? n + ' points · last 24 hours'
+    : (n === 1 ? '1 point so far — history builds up every 15 min' : 'no data yet');
+}
+
 // Laad geschiedenis uit Cloudflare KV via /history endpoint
 function loadChartHistory(){
   document.getElementById('chartStartTime').textContent = 'loading history…';
-  fetch(WORKER_URL + '/history', {signal: AbortSignal.timeout(10000)})
-    .then(function(r){
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    })
+  fetch(WORKER_URL + '/history', {signal: AbortSignal.timeout(25000)})
+    .then(function(r){ return r.json().then(function(j){
+      if(!r.ok || (j && j.error)) throw new Error((j && j.error) || ('HTTP ' + r.status));
+      return j;
+    }); })
     .then(function(points){
-      if(!Array.isArray(points) || points.length === 0){
-        document.getElementById('chartStartTime').textContent = 'no history yet — first point within 15 min';
-        return;
-      }
-      // Vul grafiek met historische punten (voeg toe aan begin, voor live punt)
-      var now = new Date();
-      points.forEach(function(pt){
-        var d = new Date(pt.t);
-        var label = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-        if(d.toDateString() !== now.toDateString()){
-          label = d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) + ' ' + label;
-        }
-        chartLabels.push(label);
-        chartValues.push(pt.v);
-      });
-      if(valueChart) valueChart.update();
-      var oldest = new Date(points[0].t);
-      var newest = new Date(points[points.length - 1].t);
-      document.getElementById('chartStartTime').textContent =
-        points.length + ' pts · ' +
-        oldest.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) +
-        ' → ' +
-        newest.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      histPoints = Array.isArray(points) ? points : [];
+      rebuildChart();
     })
     .catch(function(e){
-      document.getElementById('chartStartTime').textContent = 'history error: ' + e.message;
+      document.getElementById('chartStartTime').textContent = 'history unavailable (' + e.message + ')';
     });
 }
 
@@ -564,7 +575,7 @@ function initChart(){
           ticks: {
             color: '#5A6378',
             font:  { size: 11 },
-            callback: function(v){ return '€' + (v/1000).toFixed(0) + 'k'; }
+            callback: function(v){ return '€' + (v/1000).toFixed(1) + 'k'; }
           }
         }
       }
@@ -573,13 +584,8 @@ function initChart(){
 }
 
 function addChartPoint(totalValue){
-  var now  = new Date();
-  var label = now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  chartLabels.push(label);
-  chartValues.push(Math.round(totalValue));
-  // Keep last 60 points (60 minutes)
-  if(chartLabels.length > 60){ chartLabels.shift(); chartValues.shift(); }
-  if(valueChart) valueChart.update();
+  liveValue = totalValue;
+  rebuildChart();
 }
 
 // ─── LOAD PRICES ─────────────────────────────────────────────────────
@@ -845,6 +851,7 @@ function hideLock(){
   // Auto-refresh every 60 seconds
   if(chartRefreshInterval) clearInterval(chartRefreshInterval);
   chartRefreshInterval = setInterval(loadPrices, 60000);
+  setInterval(loadChartHistory, 5*60*1000);
 }
 
 function checkPw(){
