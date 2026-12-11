@@ -29,7 +29,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 .hero h1{font-family:'Lora',Georgia,serif;font-size:clamp(28px,5vw,44px);font-weight:700;margin:0 0 16px;line-height:1.15;text-wrap:balance}
 .hero p{font-size:17px;color:#5A6378;margin:0 0 28px;max-width:52ch;margin-inline:auto}
 .hero-badges{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center}
-.badge{white-space:nowrap}
+.badge{white-space:nowrap;text-decoration:none;transition:border-color .15s,color .15s}
+a.badge:hover{border-color:var(--gold);color:#14213D}
 @media(max-width:600px){.hero-badges{gap:5px}.badge{font-size:10px!important;padding:4px 8px!important;letter-spacing:.02em!important}}
 @media(max-width:360px){.badge{font-size:9px!important;padding:4px 6px!important}}
 .badge{background:#F0F0F0;border:1px solid #E0E0E0;color:#4B4B55;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:20px}
@@ -127,12 +128,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-
 <div class="hero">
   <div class="hero-inner">
     <h1>Gold and macro. Built for independent investors.</h1>
-    <p>Built for long-term investors who want to think before they buy.</p>
+    <p>I help investors understand macro and why Gold should be part of your portfolio. 🪙📊</p>
     <div class="hero-badges">
-      <span class="badge">Gold</span>
-      <span class="badge">Macro</span>
-      <span class="badge">Long term investing</span>
-      <span class="badge">Diversification</span>
+      <a class="badge" href="https://macrogertjan.substack.com/p/the-gold-story-nobody-is-connecting" target="_blank" rel="noopener">Gold</a>
+      <a class="badge" href="https://macrogertjan.substack.com/p/the-gold-revaluation-part-2-how-it" target="_blank" rel="noopener">Macro</a>
+      <a class="badge" href="portfolio-guide.html">Building your portfolio</a>
     </div>
     <a class="hero-cta" href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">📬 Subscribe to the newsletter</a>
     <p style="margin:10px 0 0;font-size:13px;color:#A4ABBA;">Join 2,400+ subscribers</p>
