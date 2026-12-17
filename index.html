@@ -106,6 +106,30 @@ a.badge:hover{border-color:var(--gold);color:#14213D}
 .eb-cta:hover{opacity:.88}
 
 /* Pricing */
+
+/* Free vs Premium comparison */
+.cmp-section{max-width:960px;margin:0 auto;padding:48px max(20px,env(safe-area-inset-left,0px)) 0}
+.cmp-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:20px}
+.cmp-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;align-items:stretch;border-top:1px solid var(--border)}
+.cmp-row:first-child{border-top:0}
+.cmp-row>div{padding:13px 16px;font-size:14px;color:var(--fg)}
+.cmp-row>div{display:flex;flex-direction:column;justify-content:center}
+.cmp-row>div:not(:first-child){align-items:center;text-align:center;font-size:18px;font-weight:700}
+.cmp-head>div{font-size:12px!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);padding:16px}
+.cmp-head>div.cmp-prem{color:#1A1200;background:var(--gold)}
+.cmp-prem{background:rgba(217,169,58,.08)}
+.cmp-row:not(.cmp-head) .cmp-prem{color:var(--gold)}
+.cmp-yes{color:var(--accent2)}
+.cmp-row:not(.cmp-head) .cmp-prem.cmp-yes{color:var(--gold)}
+.cmp-no{color:var(--fg3);font-weight:400!important}
+.cmp-sub{display:block;font-size:12px;color:var(--fg3);margin-top:2px}
+.cmp-cta{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;border-top:1px solid var(--border)}
+.cmp-cta>div{padding:14px 8px;text-align:center}
+.cmp-cta>div{min-width:0}
+.cmp-cta a{display:inline-block;font-size:12px;font-weight:700;text-decoration:none;padding:9px 10px;border-radius:8px;white-space:nowrap}
+.cmp-cta .c-free{border:1px solid var(--border);color:var(--fg)}
+.cmp-cta .c-prem{background:var(--gold);color:#1A1200}
+@media(max-width:520px){.cmp-row,.cmp-cta{grid-template-columns:minmax(0,1fr) 78px 92px}.cmp-cta>div{padding:12px 4px}.cmp-row>div{padding:11px 8px;font-size:13px}.cmp-head>div{padding:12px 6px!important;font-size:10px!important}.cmp-cta a{padding:8px 6px;font-size:11px}}
 .pricing-section{max-width:960px;margin:0 auto;padding:48px max(20px,env(safe-area-inset-left,0px)) 0}
 .pricing-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
 .pricing-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:10px;position:relative}
@@ -269,6 +293,24 @@ a.badge:hover{border-color:var(--gold);color:#14213D}
         <div class="tcard-author">chrisbell303 <span>· Premium member</span></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Free vs Premium -->
+<div class="cmp-section">
+  <div class="section-label">Free vs Premium</div>
+  <div class="cmp-wrap">
+    <div class="cmp-row cmp-head"><div>What you get</div><div>Free</div><div class="cmp-prem">⭐ Premium</div></div>
+    <div class="cmp-row"><div>Newsletter<span class="cmp-sub">Weekly macro and investing insights</span></div><div class="cmp-yes">✓</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>Gold Series and free articles</div><div class="cmp-yes">✓</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>Macro dashboard</div><div class="cmp-yes">✓</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>First Investment Checklist</div><div class="cmp-yes">✓</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>Full access to all Macro Articles</div><div class="cmp-no">–</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>Gertjan's Portfolio<span class="cmp-sub">Live positions, allocation and performance</span></div><div class="cmp-no">–</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>Portfolio vs S&amp;P 500 benchmark</div><div class="cmp-no">–</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>Track my own investments<span class="cmp-sub">Your own portfolio tracker</span></div><div class="cmp-no">–</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-row"><div>Guide: How to Build Your Own Portfolio</div><div class="cmp-no">–</div><div class="cmp-prem cmp-yes">✓</div></div>
+    <div class="cmp-cta"><div></div><div><a class="c-free" href="https://macrogertjan.substack.com/subscribe" target="_blank" rel="noopener">Free</a></div><div><a class="c-prem" href="#pricing">Premium</a></div></div>
   </div>
 </div>
 
